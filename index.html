@@ -258,10 +258,10 @@
     ['🌯', 'Sandwiches', [
       ['Beef Shawarma Sandwich', 10.99], ['Chicken Shawarma Sandwich', 10.99], ['Gyros Sandwich', 10.99],
       ['Beef Kafta Kabob Sandwich', 10.99], ['Falafel Sandwich', 10.99], ['Beef Araby Plate', 19.99],
-      ['Chicken Araby Plate', 19.99], ['Beef Burger', 12.99]]],
+      ['Chicken Araby Plate', 19.99], ['Beef Burger', 12.99], ['Chicken Burger', 12.99]]],
     ['🍗', 'Broasted Chicken', [
       ['Broasted Chicken 2 Pieces', 9.99], ['Broasted Chicken 4 Pieces', 16.99], ['Broasted Chicken 6 Pieces', 21.99],
-      ['Broasted Chicken 8 Pieces', 25.99], ['Broasted Chicken 10 Pieces', 29.99], ['Chicken Burger', 12.99]]],
+      ['Broasted Chicken 8 Pieces', 25.99], ['Broasted Chicken 10 Pieces', 29.99]]],
     ['🍟', 'Side Order', [
       ['Pita Bread', 0.99], ['French Fries', 5.99], ['Side Rice', 4.99], ['One Skewer of Your Choice', 6.99, SKEWER],
       ['Half Pound of Gyros, Chicken Shawarma or Beef Shawarma', 11.99, MEAT3], ['One Pound of Gyros, Chicken Shawarma or Beef Shawarma', 20.99, MEAT3]]],
@@ -277,6 +277,16 @@
 
   const load = (k, fb) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? fb; } catch { return fb; } };
   let menu = load(MENU_KEY, null) || sampleMenu();
+  // One-time fix for phones that already saved the menu: Chicken Burger goes in Sandwiches.
+  if (load('pedidos_menu_rev', 0) < 1) {
+    const from = menu.find(c => c.name === 'Broasted Chicken'), to = menu.find(c => c.name === 'Sandwiches');
+    const i = from ? from.items.findIndex(x => x.name === 'Chicken Burger') : -1;
+    if (i >= 0 && to) {
+      const [it] = from.items.splice(i, 1), b = to.items.findIndex(x => x.name === 'Beef Burger');
+      to.items.splice(b >= 0 ? b + 1 : to.items.length, 0, it);
+    }
+    localStorage.setItem('pedidos_menu_rev', '1');
+  }
 
   // ---------- Orders state ----------
   // S.draft  = what you're tapping right now (becomes the next order when you press Finish)
