@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Orders</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Orders">
+<meta name="theme-color" content="#f6f3ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161412" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  :root {
+    --bg: #f6f3ef; --card: #ffffff; --ink: #1d1a17; --muted: #7a726a; --line: #e8e2db;
+    --accent: #e15226; --accent-ink: #ffffff; --soft: #fbe7df; --danger: #c62828;
+    --shadow: 0 1px 2px rgba(40,25,10,.06), 0 4px 14px rgba(40,25,10,.06);
+    --tabh: 64px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161412; --card: #221f1c; --ink: #f3eee8; --muted: #a39a90; --line: #34302b;
+      --soft: #3a2219; --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+    font: 17px/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    -webkit-user-select: none; user-select: none; overscroll-behavior: none; }
+  button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+  input, textarea { font: inherit; color: var(--ink); -webkit-user-select: text; user-select: text; }
+
+  .app { display: flex; flex-direction: column; height: 100%; }
+  header { padding: calc(env(safe-area-inset-top) + 10px) 16px 10px; display: flex; align-items: center; gap: 10px;
+    background: var(--bg); position: sticky; top: 0; z-index: 5; }
+  header h1 { font-size: 28px; font-weight: 800; margin: 0; flex: 1; letter-spacing: -.02em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .icon-btn { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+    background: var(--card); box-shadow: var(--shadow); font-size: 20px; flex: none; }
+  .back { font-size: 26px; font-weight: 600; color: var(--accent); }
+  main { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    padding: 4px 16px calc(var(--tabh) + env(safe-area-inset-bottom) + 24px); }
+
+  /* Tab bar */
+  nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex;
+    padding-bottom: env(safe-area-inset-bottom); background: var(--card); border-top: 1px solid var(--line); }
+  nav.tabs button { flex: 1; height: var(--tabh); display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 2px; color: var(--muted); font-size: 12px; font-weight: 600; position: relative; }
+  nav.tabs button .ti { font-size: 24px; line-height: 1; }
+  nav.tabs button.on { color: var(--accent); }
+  .badge { position: absolute; top: 6px; left: calc(50% + 6px); min-width: 20px; height: 20px; padding: 0 6px;
+    border-radius: 10px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 700;
+    display: grid; place-items: center; }
+  .badge[hidden] { display: none; }
+  .badge.pop { animation: pop .3s ease; }
+  @keyframes pop { 50% { transform: scale(1.35); } }
+
+  /* Search */
+  .search { display: flex; align-items: center; gap: 8px; background: var(--card); border-radius: 14px;
+    padding: 0 12px; height: 46px; box-shadow: var(--shadow); margin-bottom: 14px; }
+  .search input { flex: 1; border: 0; outline: 0; background: none; height: 100%; font-size: 17px; }
+  .search .clear { font-size: 18px; color: var(--muted); padding: 6px; }
+
+  /* Category grid */
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .cat { background: var(--card); border-radius: 18px; padding: 16px 14px; text-align: left; box-shadow: var(--shadow);
+    display: flex; flex-direction: column; gap: 6px; min-height: 112px; position: relative; }
+  .cat:active, .row:active, .btn:active, .icon-btn:active { transform: scale(.97); }
+  .cat .em { font-size: 34px; line-height: 1; }
+  .cat .nm { font-weight: 700; font-size: 18px; }
+  .cat .ct { color: var(--muted); font-size: 13px; }
+  .cat .inorder { position: absolute; top: 12px; right: 12px; background: var(--soft); color: var(--accent);
+    font-weight: 700; font-size: 13px; border-radius: 10px; padding: 2px 8px; }
+
+  /* Item rows */
+  .list { background: var(--card); border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; }
+  .row { display: flex; align-items: center; gap: 12px; padding: 14px 12px 14px 16px; min-height: 62px;
+    border-bottom: 1px solid var(--line); width: 100%; text-align: left; }
+  .row:last-child { border-bottom: 0; }
+  .row .main { flex: 1; min-width: 0; }
+  .row .t { font-weight: 600; }
+  .row .s { color: var(--muted); font-size: 14px; margin-top: 1px; }
+  .row .qty { background: var(--accent); color: #fff; font-weight: 800; border-radius: 10px; min-width: 28px;
+    height: 28px; display: grid; place-items: center; font-size: 14px; padding: 0 7px; }
+  .plus { width: 44px; height: 44px; border-radius: 14px; background: var(--soft); color: var(--accent);
+    font-size: 26px; font-weight: 700; display: grid; place-items: center; flex: none; }
+  .section-t { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em;
+    margin: 18px 4px 8px; }
+  .section-t:first-child { margin-top: 4px; }
+
+  /* Order */
+  .oline { display: flex; align-items: center; gap: 10px; padding: 12px 10px 12px 16px; border-bottom: 1px solid var(--line); }
+  .oline:last-child { border-bottom: 0; }
+  .oline .main { flex: 1; min-width: 0; }
+  .oline .t { font-weight: 700; font-size: 18px; }
+  .oline .t b { color: var(--accent); }
+  .oline .note { color: var(--accent); font-size: 14px; margin-top: 2px; font-style: italic; }
+  .oline .s { color: var(--muted); font-size: 13px; }
+  .stepper { display: flex; align-items: center; background: var(--bg); border-radius: 12px; flex: none; }
+  .stepper button { width: 40px; height: 40px; font-size: 22px; font-weight: 700; color: var(--accent); }
+  .stepper span { min-width: 22px; text-align: center; font-weight: 800; }
+  .summary { background: var(--card); border-radius: 18px; box-shadow: var(--shadow); padding: 14px 16px; margin-bottom: 14px; }
+  .summary .big { font-size: 15px; color: var(--muted); }
+  .summary .total { font-size: 22px; font-weight: 800; margin-top: 2px; }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .btn { height: 52px; border-radius: 14px; font-weight: 700; background: var(--card); box-shadow: var(--shadow);
+    display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 14px; }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); }
+  .btn.danger { color: var(--danger); }
+  .btn.full { grid-column: 1 / -1; }
+  .empty { text-align: center; color: var(--muted); padding: 60px 20px; }
+  .empty .em { font-size: 54px; margin-bottom: 8px; }
+
+  /* Sheet / modal */
+  .scrim { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 50; display: flex; align-items: flex-end;
+    animation: fade .15s ease; }
+  @keyframes fade { from { opacity: 0; } }
+  .sheet { background: var(--card); width: 100%; border-radius: 22px 22px 0 0; padding: 10px 18px calc(env(safe-area-inset-bottom) + 18px);
+    animation: up .2s ease; max-height: 90%; overflow-y: auto; }
+  @keyframes up { from { transform: translateY(40px); opacity: .5; } }
+  .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 12px; }
+  .sheet h2 { margin: 0 0 4px; font-size: 24px; letter-spacing: -.01em; }
+  .sheet .sub { color: var(--muted); margin-bottom: 14px; }
+  .bigstep { display: flex; align-items: center; justify-content: center; gap: 22px; margin: 10px 0 16px; }
+  .bigstep button { width: 60px; height: 60px; border-radius: 18px; background: var(--soft); color: var(--accent);
+    font-size: 32px; font-weight: 700; }
+  .bigstep span { font-size: 40px; font-weight: 800; min-width: 50px; text-align: center; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .chip { padding: 8px 12px; border-radius: 20px; background: var(--bg); font-size: 15px; font-weight: 600; }
+  .chip.on { background: var(--accent); color: #fff; }
+  .field { width: 100%; height: 48px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg);
+    padding: 0 12px; outline: 0; margin-bottom: 12px; font-size: 17px; }
+  .field:focus { border-color: var(--accent); }
+  textarea.field { height: 140px; padding: 10px 12px; font-family: ui-monospace, Menlo, monospace; font-size: 13px; }
+  label.lb { display: block; font-size: 13px; font-weight: 700; color: var(--muted); margin: 4px 2px 6px; }
+  .emojis { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .emojis button { width: 42px; height: 42px; border-radius: 12px; background: var(--bg); font-size: 22px; }
+  .emojis button.on { outline: 2px solid var(--accent); }
+
+  /* Toast */
+  .toast { position: fixed; left: 16px; right: 16px; bottom: calc(var(--tabh) + env(safe-area-inset-bottom) + 12px);
+    background: #1d1a17; color: #fff; border-radius: 14px; padding: 12px 14px; display: flex; align-items: center;
+    gap: 10px; z-index: 40; box-shadow: 0 8px 24px rgba(0,0,0,.25); animation: up .2s ease; }
+  .toast .m { flex: 1; font-weight: 600; font-size: 15px; }
+  .toast button { color: #ffb398; font-weight: 700; padding: 6px 4px; }
+
+  /* Cashier view */
+  .cashier { position: fixed; inset: 0; z-index: 60; background: #000; color: #fff; overflow-y: auto;
+    padding: calc(env(safe-area-inset-top) + 18px) 22px calc(env(safe-area-inset-bottom) + 30px); }
+  .cashier .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .cashier .top span { color: #999; font-size: 15px; font-weight: 600; }
+  .cashier .top button { color: #ffb398; font-weight: 700; font-size: 17px; padding: 8px 0; }
+  .cashier .cl { padding: 12px 0; border-bottom: 1px solid #2a2a2a; }
+  .cashier .cl .q { color: #ff7a4d; font-weight: 900; margin-right: 10px; }
+  .cashier .cl .n { font-size: 30px; font-weight: 800; line-height: 1.15; }
+  .cashier .cl .nt { font-size: 20px; color: #ffcf6b; margin-top: 4px; }
+  .cashier .tot { margin-top: 20px; font-size: 20px; color: #bbb; font-weight: 700; }
+
+  .edit-row { display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 14px; border-bottom: 1px solid var(--line); }
+  .edit-row:last-child { border-bottom: 0; }
+  .edit-row .main { flex: 1; min-width: 0; }
+  .mini { width: 36px; height: 36px; border-radius: 10px; background: var(--bg); display: grid; place-items: center;
+    font-size: 16px; flex: none; }
+  .hint { color: var(--muted); font-size: 14px; margin: 10px 4px 0; }
+
+  /* Order being built: bottom bar with Finish */
+  .cartbar { position: fixed; left: 12px; right: 12px; bottom: calc(var(--tabh) + env(safe-area-inset-bottom) + 10px); z-index: 20;
+    display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 16px; border-radius: 18px;
+    background: var(--accent); color: #fff; box-shadow: 0 8px 24px rgba(0,0,0,.25); animation: up .2s ease; }
+  .cartbar.adding { background: #2563eb; }
+  .cartbar .info { flex: 1; min-width: 0; text-align: left; color: inherit; display: block; }
+  .cartbar .info b { display: block; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cartbar .info span { font-size: 13px; opacity: .9; }
+  .cartbar .go { background: #fff; color: var(--accent); font-weight: 800; height: 46px; padding: 0 16px; border-radius: 13px; flex: none; }
+  .cartbar.adding .go { color: #2563eb; }
+  body.hasbar main { padding-bottom: calc(var(--tabh) + env(safe-area-inset-bottom) + 100px); }
+  body.hasbar .toast { bottom: calc(var(--tabh) + env(safe-area-inset-bottom) + 86px); }
+  .minus { width: 44px; height: 44px; border-radius: 14px; background: var(--bg); color: var(--accent);
+    font-size: 26px; font-weight: 700; display: grid; place-items: center; flex: none; }
+  .nexthint { color: var(--muted); font-size: 14px; margin: -2px 4px 12px; }
+  .nexthint b { color: var(--accent); }
+  .addhead { background: #2563eb; color: #fff; border-radius: 14px; padding: 10px 14px; margin-bottom: 12px; font-size: 15px; }
+
+  /* Orders list */
+  .ocard { background: var(--card); border-radius: 18px; box-shadow: var(--shadow); padding: 14px 16px 12px; margin-bottom: 14px; }
+  .ocard.draft { border: 2px dashed var(--accent); box-shadow: none; }
+  .oc-h { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+  .oc-h h2 { margin: 0; font-size: 21px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .oc-h span { color: var(--muted); font-size: 14px; font-weight: 600; flex: none; }
+  .oc-l { padding: 4px 0; font-weight: 600; }
+  .oc-l b { color: var(--accent); }
+  .oc-l .note { color: var(--accent); font-size: 14px; font-style: italic; font-weight: 500; padding-left: 26px; }
+  .oc-b { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .oc-b.two { grid-template-columns: 1fr 1fr; }
+  .oc-b button { height: 46px; border-radius: 12px; background: var(--bg); font-weight: 700; font-size: 15px; }
+  .oc-b button.pri { background: var(--accent); color: #fff; }
+  .eline { padding: 12px 10px 10px 16px; border-bottom: 1px solid var(--line); }
+  .eline:last-child { border-bottom: 0; }
+  .eline .top { display: flex; align-items: center; gap: 10px; }
+  .eline .top .t { flex: 1; min-width: 0; font-weight: 700; }
+  .eline .top .t b { color: var(--accent); }
+  .notebtn { margin-top: 4px; font-size: 14px; font-weight: 600; color: var(--accent); text-align: left; padding: 4px 0; }
+  .notebtn.empty { color: var(--muted); }
+  .list.inset { box-shadow: none; background: var(--bg); }
+  .list.inset .stepper { background: var(--card); }
+  .scrim.noanim, .sheet.noanim { animation: none; }
+  .cashier .og { font-size: 22px; font-weight: 900; color: #ff7a4d; margin: 28px 0 2px; padding-bottom: 6px;
+    border-bottom: 2px solid #ff7a4d; text-transform: uppercase; letter-spacing: .04em; }
+  .cashier .og:first-of-type { margin-top: 0; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header id="hdr"></header>
+  <main id="main"></main>
+</div>
+<nav class="tabs">
+  <button id="tab-menu" class="on"><span class="ti">📖</span>Menu</button>
+  <button id="tab-order"><span class="ti">🧾</span>Orders<span class="badge" id="badge" hidden>0</span></button>
+</nav>
+<div id="cartbar"></div>
+<div id="overlay"></div>
+
+<script>
+(() => {
+  // ---------- Data ----------
+  const MENU_KEY = 'pedidos_menu_pitafresh_v2', STATE_KEY = 'pedidos_state_v2';
+  const uid = () => Math.random().toString(36).slice(2, 9);
+
+  // Menú de Pita Fresh (2075 S University Blvd, Denver), con precios de Grubhub (dic 2026).
+  // Cada plato: [nombre, precio, opciones a elegir (opcional)]
+  const MEAT3 = ['Gyros', 'Chicken Shawarma', 'Beef Shawarma'];
+  const SKEWER = ['Lamb', 'Chicken', 'Beef Kafta'];
+  const SAMPLE = [
+    ['🧆', 'Appetizers', [
+      ['Falafel Patties 6 Pieces', 9.99], ['Hummus', 9.99], ['Grape Leaves 8 Pieces', 9.99], ['Baba Ghanouj', 9.99],
+      ['Garlic Dip', 9.99], ['Grilled Mushrooms', 9.99], ['Cheese Sambousek', 9.99], ['Spinach Sambousek', 9.99],
+      ['Fries Stuffed Kibbeh', 10.50], ['Appetizer Sampler Plate', 18.99]]],
+    ['🥗', 'Salads & Soup', [
+      ['Greek Salad', 9.99], ['Fattoush Salad', 9.99], ['Tabbouleh Salad', 9.99], ['Lentil Soup', 6.00]]],
+    ['🍕', 'Pizza', [
+      ['Beef Shawarma Pizza', 20.99], ['Chicken Shawarma Pizza', 20.99], ['Buffalo Beef Shawarma Pizza', 20.99],
+      ['Buffalo Chicken Shawarma Pizza', 20.99], ['Gyros Pizza', 20.99], ['Beef Pepperoni Pizza', 20.99],
+      ['Mixed Veggie Pizza', 20.99], ['Cheese Pizza', 18.99], ['Honey Cheese Pizza', 18.99]]],
+    ['🥟', 'Calzones', [
+      ['Gyros Calzone', 20.99], ['Chicken Shawarma Calzone', 20.99], ['Beef Shawarma Calzone', 20.99],
+      ['Beef Kafta Calzone', 20.99], ['Mixed Veggie Calzone', 20.99], ['Falafel and Labneh Calzone', 20.99]]],
+    ['🍽️', 'Entrees', [
+      ['Beef Shawarma', 21.99], ['Chicken Shawarma', 21.99], ['Gyros', 21.99], ['Chicken Kabob', 21.99],
+      ['Beef Kafta Kabob', 21.99], ['Lamb Kabob', 22.99], ['Meat Combo', 26.99], ['Hummus and Meat', 21.99, MEAT3],
+      ['1/2 Grilled Chicken', 21.99], ['Chicken Curry', 21.99], ['Lamb Bamya (Okra)', 21.99], ['Mansaf', 25.99],
+      ['Lamb Shank', 25.99], ['Grilled Fish', 23.99], ['Shrimp Kabab', 23.99], ['Syrian Meat Combo for Two', 54.99]]],
+    ['🌱', 'Vegetarian Entrees', [
+      ['Falafel', 19.99], ['Veggie Combo', 19.99], ['Hummus and Falafel', 19.99], ['Appetizer Sampler Plate', 19.99]]],
+    ['🌯', 'Sandwiches', [
+      ['Beef Shawarma Sandwich', 10.99], ['Chicken Shawarma Sandwich', 10.99], ['Gyros Sandwich', 10.99],
+      ['Beef Kafta Kabob Sandwich', 10.99], ['Falafel Sandwich', 10.99], ['Beef Araby Plate', 19.99],
+      ['Chicken Araby Plate', 19.99], ['Beef Burger', 12.99]]],
+    ['🍗', 'Broasted Chicken', [
+      ['Broasted Chicken 2 Pieces', 9.99], ['Broasted Chicken 4 Pieces', 16.99], ['Broasted Chicken 6 Pieces', 21.99],
+      ['Broasted Chicken 8 Pieces', 25.99], ['Broasted Chicken 10 Pieces', 29.99], ['Chicken Burger', 12.99]]],
+    ['🍟', 'Side Order', [
+      ['Pita Bread', 0.99], ['French Fries', 5.99], ['Side Rice', 4.99], ['One Skewer of Your Choice', 6.99, SKEWER],
+      ['Half Pound of Gyros, Chicken Shawarma or Beef Shawarma', 11.99, MEAT3], ['One Pound of Gyros, Chicken Shawarma or Beef Shawarma', 20.99, MEAT3]]],
+    ['🍰', 'Desserts', [['Baklava', 4.99], ['Knafeh', 4.99], ['Syrian Harissa', 4.99]]],
+    ['🥤', 'Beverages', [['Soft Drinks', 2.99], ['Bottled Water', 1.99]]],
+    ['🍹', 'Juices & Smoothies', [
+      ['Fresh Orange Juice', 6.99], ['Mango Juice', 6.99], ['Strawberry Juice', 6.99], ['Strawberry Mango', 6.99],
+      ['Lemonade', 6.99], ['Strawberry Lemonade', 6.99]]],
+  ];
+  const sampleMenu = () => SAMPLE.map(([emoji, name, items]) => ({
+    id: uid(), emoji, name, items: items.map(([n, price, opts]) => ({ id: uid(), name: n, price: price ?? null, ...(opts ? { opts } : {}) }))
+  }));
+
+  const load = (k, fb) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? fb; } catch { return fb; } };
+  let menu = load(MENU_KEY, null) || sampleMenu();
+
+  // ---------- Orders state ----------
+  // S.draft  = what you're tapping right now (becomes the next order when you press Finish)
+  // S.orders = finished orders: Order 1, Order 2, ...
+  // S.target = id of a finished order you're adding to (from its "Add" button), or null
+  let S = load(STATE_KEY, null);
+  if (!S || !Array.isArray(S.orders)) {
+    S = { orders: [], draft: [], target: null };
+    const old = load('pedidos_orders_v1', null), old1 = load('pedidos_order_v1', []);
+    if (old && Array.isArray(old.list)) old.list.filter(o => o.items && o.items.length)
+      .forEach((o, i) => S.orders.push({ id: o.id || uid(), num: i + 1, name: o.name, items: o.items }));
+    else if (old1.length) S.orders.push({ id: uid(), num: 1, name: 'Order 1', items: old1 });
+  }
+  const saveMenu = () => localStorage.setItem(MENU_KEY, JSON.stringify(menu));
+  const save = () => localStorage.setItem(STATE_KEY, JSON.stringify(S));
+
+  // ---------- Helpers ----------
+  const st = { tab: 'menu', cat: null, q: '', edit: false, editOrder: null, reviewOpen: false };
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const money = n => (n == null || n === '' || isNaN(n)) ? '' : '$' + Number(n).toFixed(2).replace(/\.00$/, '');
+  const pl = n => n === 1 ? 'item' : 'items';
+  const vib = () => { try { navigator.vibrate && navigator.vibrate(10); } catch {} };
+  const findCat = id => menu.find(c => c.id === id);
+  const findItem = id => { for (const c of menu) { const i = c.items.find(x => x.id === id); if (i) return [c, i]; } return []; };
+  const findOrder = id => S.orders.find(o => o.id === id);
+  if (S.target && !findOrder(S.target)) S.target = null;
+  saveMenu(); save();
+
+  const targetOrder = () => S.target ? findOrder(S.target) : null;
+  const targetItems = () => { const t = targetOrder(); return t ? t.items : S.draft; };
+  const nextNum = () => Math.max(0, ...S.orders.map(o => o.num || 0)) + 1;
+  const targetName = () => { const t = targetOrder(); return t ? t.name : 'Order ' + nextNum(); };
+  const listFor = ref => ref === 'draft' ? S.draft : (findOrder(ref)?.items || []);
+  const countOf = items => items.reduce((a, o) => a + o.qty, 0);
+  const totalOf = items => {
+    let t = 0, priced = false;
+    for (const o of items) if (o.price != null && o.price !== '') { t += o.qty * Number(o.price); priced = true; }
+    return priced ? t : null;
+  };
+  const qtyOfItem = id => targetItems().filter(o => o.itemId === id).reduce((a, o) => a + o.qty, 0);
+  const qtyOfCat = c => c.items.reduce((a, i) => a + qtyOfItem(i.id), 0);
+  function sortedItems(items) {
+    const catIdx = id => { const i = menu.findIndex(c => c.id === id); return i < 0 ? 999 : i; };
+    return [...items].sort((a, b) => catIdx(a.catId) - catIdx(b.catId));
+  }
+  const lineText = o => `${o.qty}× ${o.name}${o.note ? ' (' + o.note + ')' : ''}`;
+
+  // ---------- Item actions ----------
+  function addItem(itemId, qty = 1, note = '', choice = '') {
+    const [c, i] = findItem(itemId); if (!i) return;
+    if (i.opts && i.opts.length && !choice) return itemSheet(itemId);
+    note = note.trim();
+    const name = choice ? `${i.name} (${choice})` : i.name;
+    const list = targetItems();
+    const same = o => o.itemId === itemId && o.name === name && o.note === note;
+    const ex = list.find(same);
+    if (ex) ex.qty += qty;
+    else list.push({ key: uid(), itemId, name, cat: c.name, catId: c.id, price: i.price, qty, note });
+    save(); vib();
+    toast(`Added: ${qty > 1 ? qty + '× ' : ''}${name} → ${targetName()}`, () => {
+      const o = list.find(same);
+      if (o) { o.qty -= qty; if (o.qty <= 0) list.splice(list.indexOf(o), 1); save(); refresh(); }
+    });
+    refresh();
+  }
+  function removeOne(itemId) {   // the "−" next to an item in the menu
+    const list = targetItems();
+    for (let k = list.length - 1; k >= 0; k--) if (list[k].itemId === itemId) {
+      list[k].qty--; if (list[k].qty <= 0) list.splice(k, 1); break;
+    }
+    save(); vib(); refresh();
+  }
+  function changeQty(ref, key, d) {
+    const list = listFor(ref), o = list.find(x => x.key === key); if (!o) return;
+    o.qty += d;
+    if (o.qty <= 0) {
+      const idx = list.indexOf(o), removed = { ...o, qty: 1 };
+      list.splice(idx, 1);
+      toast(`Removed: ${o.name}`, () => { listFor(ref).splice(idx, 0, removed); save(); refresh(); });
+    }
+    save(); vib(); refresh();
+  }
+
+  // ---------- Order actions ----------
+  function finishDraft() {
+    if (!S.draft.length) return;
+    const num = nextNum(), o = { id: uid(), num, name: 'Order ' + num, items: S.draft };
+    S.orders.push(o); S.draft = []; save();
+    closeOverlay(); st.cat = null; st.q = ''; render(); bumpBadge();
+    toast(`${o.name} saved ✓  Next items go to Order ${nextNum()}`);
+  }
+  function startAdd(id) {
+    S.target = id; save();
+    st.tab = 'menu'; st.cat = null; st.q = ''; st.edit = false; st.editOrder = null;
+    render(); $('#main').scrollTop = 0;
+  }
+  function doneAdd() {
+    const t = targetOrder(); S.target = null; save();
+    st.tab = 'order'; st.cat = null; st.q = ''; render(); $('#main').scrollTop = 0;
+    if (t) toast(`${t.name} updated ✓`);
+  }
+  function deleteOrder(id) {
+    const o = findOrder(id); if (!o) return;
+    const n = countOf(o.items);
+    if (n && !confirm(`Delete ${o.name} (${n} ${pl(n)})?`)) return;
+    const idx = S.orders.indexOf(o);
+    S.orders.splice(idx, 1); if (S.target === id) S.target = null;
+    save(); st.editOrder = null; st.tab = 'order'; render();
+    toast(`${o.name} deleted`, () => { S.orders.splice(idx, 0, o); save(); render(); });
+  }
+
+  // ---------- Render ----------
+  function render() {
+    $('#tab-menu').classList.toggle('on', st.tab === 'menu');
+    $('#tab-order').classList.toggle('on', st.tab === 'order');
+    const b = $('#badge'), n = S.orders.length;
+    b.hidden = n === 0; b.textContent = n;
+    if (st.tab === 'order') st.editOrder && findOrder(st.editOrder) ? renderEditOrder() : renderOrders();
+    else if (st.edit) renderEdit();
+    else renderMenu();
+    renderBar();
+  }
+  function refresh() { render(); if (st.reviewOpen) reviewSheet(true); }
+  function bumpBadge() { const b = $('#badge'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+
+  function whereHint() {
+    return S.target
+      ? `<div class="addhead">Adding to <b>${esc(targetName())}</b>. Use + to add and − to remove, then tap Done.</div>`
+      : `<div class="nexthint">Items you tap go to <b>${esc(targetName())}</b></div>`;
+  }
+  function renderBar() {
+    const bar = $('#cartbar');
+    const show = st.tab === 'menu' && !st.edit && (S.target || S.draft.length);
+    document.body.classList.toggle('hasbar', !!show);
+    if (!show) { bar.innerHTML = ''; return; }
+    const items = targetItems(), n = countOf(items), tot = totalOf(items);
+    const sub = `${n} ${pl(n)}${tot != null ? ' · ' + money(tot) : ''}`;
+    bar.innerHTML = S.target
+      ? `<div class="cartbar adding"><div class="info"><b>Adding to ${esc(targetName())}</b><span>${sub}</span></div>
+           <button class="go" data-a="doneadd">Done ✓</button></div>`
+      : `<div class="cartbar"><button class="info" data-a="review"><b>${esc(targetName())} · ${sub}</b><span>Tap to review or add notes</span></button>
+           <button class="go" data-a="finish">Finish ✓</button></div>`;
+  }
+
+  function renderMenu() {
+    const cat = st.cat && findCat(st.cat);
+    if (st.cat && !cat) st.cat = null;
+    if (cat) {
+      $('#hdr').innerHTML = `<button class="icon-btn back" data-a="home" aria-label="Back">‹</button><h1>${esc(cat.emoji)} ${esc(cat.name)}</h1>`;
+      $('#main').innerHTML = whereHint() + (cat.items.length
+        ? `<div class="list">${cat.items.map(i => itemRow(i)).join('')}</div>`
+        : `<div class="empty"><div class="em">🍽️</div>This category is empty.<br>Add items in ✏️ Edit menu.</div>`);
+      return;
+    }
+    $('#hdr').innerHTML = `<h1>Menu</h1><button class="icon-btn" data-a="edit" aria-label="Edit menu">✏️</button>`;
+    const q = st.q.trim().toLowerCase();
+    let body = whereHint() + `<div class="search"><span>🔎</span><input id="q" type="search" placeholder="Search menu…" value="${esc(st.q)}" autocomplete="off">${st.q ? '<button class="clear" data-a="clearq">✕</button>' : ''}</div>`;
+    if (q) {
+      const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+      const nq = norm(q), hits = [];
+      menu.forEach(c => c.items.forEach(i => { if (norm(i.name).includes(nq)) hits.push([c, i]); }));
+      body += hits.length
+        ? `<div class="list">${hits.map(([c, i]) => itemRow(i, c)).join('')}</div>`
+        : `<div class="empty"><div class="em">🤷</div>No items match “${esc(st.q)}”.</div>`;
+    } else {
+      body += menu.length
+        ? `<div class="grid">${menu.map(c => {
+            const n = qtyOfCat(c);
+            return `<button class="cat" data-a="cat" data-id="${c.id}">
+              ${n ? `<span class="inorder">${n}</span>` : ''}
+              <span class="em">${esc(c.emoji)}</span><span class="nm">${esc(c.name)}</span>
+              <span class="ct">${c.items.length} ${pl(c.items.length)}</span></button>`;
+          }).join('')}</div>`
+        : `<div class="empty"><div class="em">📖</div>The menu is empty.<br>Tap ✏️ to add categories.</div>`;
+    }
+    $('#main').innerHTML = body;
+  }
+  function itemRow(i, c) {
+    const n = qtyOfItem(i.id);
+    const sub = [c ? c.emoji + ' ' + c.name : '', money(i.price)].filter(Boolean).join(' · ');
+    return `<div class="row" data-a="item" data-id="${i.id}" role="button">
+      <div class="main"><div class="t">${esc(i.name)}</div>${sub ? `<div class="s">${esc(sub)}</div>` : ''}</div>
+      ${n ? `<button class="minus" data-a="minus" data-id="${i.id}" aria-label="Remove one">−</button><span class="qty">${n}</span>` : ''}
+      <button class="plus" data-a="quick" data-id="${i.id}" aria-label="Add one">+</button></div>`;
+  }
+
+  function orderLines(items) {
+    return sortedItems(items).map(x => `<div class="oc-l"><b>${x.qty}×</b> ${esc(x.name)}${x.note ? `<div class="note">${esc(x.note)}</div>` : ''}</div>`).join('');
+  }
+  function renderOrders() {
+    const withItems = S.orders.filter(o => o.items.length);
+    $('#hdr').innerHTML = `<h1>Orders</h1>${withItems.length > 1 ? `<button class="btn primary" style="height:40px" data-a="showall">📣 Show all</button>` : ''}`;
+    let html = '';
+    if (S.draft.length) {
+      const n = countOf(S.draft);
+      html += `<div class="ocard draft"><div class="oc-h"><h2>${esc('Order ' + nextNum())}</h2><span>not finished · ${n} ${pl(n)}</span></div>
+        ${orderLines(S.draft)}
+        <div class="oc-b two"><button data-a="godraft">📖 Keep adding</button><button class="pri" data-a="finish">Finish ✓</button></div></div>`;
+    }
+    if (!S.orders.length && !S.draft.length) {
+      html += `<div class="empty"><div class="em">🧾</div>No orders yet.<br>Go to <b>Menu</b>, tap what they want<br>and press <b>Finish</b>.</div>
+        <div class="actions"><button class="btn primary full" data-a="godraft">📖 Go to menu</button></div>`;
+    }
+    html += S.orders.map(o => {
+      const n = countOf(o.items), tot = totalOf(o.items);
+      return `<div class="ocard"><div class="oc-h"><h2>${esc(o.name)}</h2><span>${n} ${pl(n)}${tot != null ? ' · ' + money(tot) : ''}</span></div>
+        ${o.items.length ? orderLines(o.items) : `<div class="oc-l" style="color:var(--muted)">Empty</div>`}
+        <div class="oc-b"><button data-a="oedit" data-id="${o.id}">✏️ Edit</button><button data-a="oadd" data-id="${o.id}">＋ Add</button>
+          <button class="pri" data-a="oshow" data-id="${o.id}">📣 Show</button></div></div>`;
+    }).join('');
+    $('#main').innerHTML = html;
+  }
+  function editLine(x, ref) {
+    return `<div class="eline"><div class="top"><div class="t"><b>${x.qty}×</b> ${esc(x.name)}</div>
+      <div class="stepper"><button data-x="dec" data-r="${ref}" data-k="${x.key}" aria-label="Less">−</button><span>${x.qty}</span><button data-x="inc" data-r="${ref}" data-k="${x.key}" aria-label="More">+</button></div></div>
+      <button class="notebtn ${x.note ? '' : 'empty'}" data-x="note" data-r="${ref}" data-k="${x.key}">${x.note ? '📝 ' + esc(x.note) + ' · change' : '＋ Add note'}</button></div>`;
+  }
+  function renderEditOrder() {
+    const o = findOrder(st.editOrder), n = countOf(o.items), tot = totalOf(o.items);
+    $('#hdr').innerHTML = `<button class="icon-btn back" data-a="eback" aria-label="Back">‹</button><h1>Edit ${esc(o.name)}</h1>
+      <button class="btn primary" style="height:40px" data-a="eback">Done</button>`;
+    $('#main').innerHTML = `
+      <label class="lb">Order name</label><input class="field" id="oname" value="${esc(o.name)}" autocomplete="off">
+      <div class="chips">${['Family', 'Table', 'To go', 'Kids'].map(s => `<button class="chip" data-x="sname" data-v="${esc(s)}">${esc(s)}</button>`).join('')}</div>
+      <label class="lb">${n} ${pl(n)}${tot != null ? ' · ' + money(tot) : ''} — tap “Add note” on any item</label>
+      ${o.items.length ? `<div class="list">${sortedItems(o.items).map(x => editLine(x, o.id)).join('')}</div>`
+        : `<div class="empty" style="padding:24px">This order is empty.</div>`}
+      <div class="actions">
+        <button class="btn primary full" data-a="oadd" data-id="${o.id}">＋ Add or remove items</button>
+        <button class="btn" data-a="oshow" data-id="${o.id}">📣 Show cashier</button>
+        <button class="btn" data-a="ocopy" data-id="${o.id}">📋 Copy</button>
+        <button class="btn danger full" data-a="odel" data-id="${o.id}">🗑️ Delete ${esc(o.name)}</button>
+      </div>`;
+  }
+
+  // ---------- Edit menu mode ----------
+  function renderEdit() {
+    const cat = st.cat && findCat(st.cat);
+    if (st.cat && !cat) st.cat = null;
+    if (cat) {
+      $('#hdr').innerHTML = `<button class="icon-btn back" data-a="home" aria-label="Back">‹</button><h1>${esc(cat.emoji)} ${esc(cat.name)}</h1>
+        <button class="icon-btn" data-a="editcat" data-id="${cat.id}" aria-label="Rename">⚙️</button>`;
+      $('#main').innerHTML = `
+        ${cat.items.length ? `<div class="list">${cat.items.map((i, ix) => `
+          <div class="edit-row"><div class="main"><div class="t">${esc(i.name)}</div>${i.price != null ? `<div class="s">${money(i.price)}</div>` : ''}</div>
+            <button class="mini" data-a="iup" data-id="${i.id}" ${ix === 0 ? 'disabled style="opacity:.3"' : ''}>↑</button>
+            <button class="mini" data-a="iedit" data-id="${i.id}">✏️</button></div>`).join('')}</div>` : ''}
+        <div class="actions"><button class="btn primary full" data-a="iadd">＋ Add item</button></div>
+        <p class="hint">Price is optional. If you set it, the order shows the total.</p>`;
+      return;
+    }
+    $('#hdr').innerHTML = `<h1>Edit menu</h1><button class="btn primary" style="height:40px" data-a="done">Done</button>`;
+    $('#main').innerHTML = `
+      ${menu.length ? `<div class="list">${menu.map((c, ix) => `
+        <div class="edit-row"><div class="main" data-a="cat" data-id="${c.id}" role="button"><div class="t">${esc(c.emoji)} ${esc(c.name)}</div><div class="s">${c.items.length} items · tap to edit</div></div>
+          <button class="mini" data-a="cup" data-id="${c.id}" ${ix === 0 ? 'disabled style="opacity:.3"' : ''}>↑</button>
+          <button class="mini" data-a="editcat" data-id="${c.id}">✏️</button></div>`).join('')}</div>` : ''}
+      <div class="actions">
+        <button class="btn primary full" data-a="cadd">＋ Add category</button>
+        <button class="btn" data-a="export">📤 Backup</button>
+        <button class="btn" data-a="import">📥 Restore</button>
+        <button class="btn danger full" data-a="reset">Reset to original Pita Fresh menu</button>
+      </div>
+      <p class="hint">“Backup” copies the whole menu as text. Save it in Notes in case you switch phones, and use “Restore” to paste it back.</p>`;
+  }
+
+  // ---------- Overlays ----------
+  const ov = $('#overlay');
+  function closeOverlay() { ov.innerHTML = ''; st.reviewOpen = false; }
+  function sheet(html, onMount, noAnim) {
+    st.reviewOpen = false;
+    ov.innerHTML = `<div class="scrim${noAnim ? ' noanim' : ''}"><div class="sheet${noAnim ? ' noanim' : ''}"><div class="grab"></div>${html}</div></div>`;
+    const scrim = ov.firstElementChild;
+    scrim.addEventListener('click', e => { if (e.target === scrim) closeOverlay(); });
+    onMount && onMount(scrim.firstElementChild);
+  }
+
+  // Review the order you're building, before Finish
+  function reviewSheet(again) {
+    if (!S.draft.length) { closeOverlay(); return; }
+    const scroll = again && ov.querySelector('.sheet') ? ov.querySelector('.sheet').scrollTop : 0;
+    const n = countOf(S.draft), tot = totalOf(S.draft);
+    sheet(`<h2>${esc(targetName())}</h2><div class="sub">Not finished yet · ${n} ${pl(n)}${tot != null ? ' · ' + money(tot) : ''}</div>
+      <div class="list inset">${sortedItems(S.draft).map(x => editLine(x, 'draft')).join('')}</div>
+      <button class="btn primary" style="width:100%;margin-top:14px;height:56px;font-size:18px" data-a="finish">Finish ✓</button>
+      <button class="btn danger" style="width:100%;margin-top:10px" data-x="cleardraft">Clear all</button>`, null, again);
+    st.reviewOpen = true;
+    if (scroll) ov.querySelector('.sheet').scrollTop = scroll;
+  }
+
+  const QUICK_NOTES = ['No onion', 'No tomato', 'No pickle', 'No tzatziki', 'Extra garlic', 'Extra hummus', 'Spicy', 'No spicy', 'To go', 'No ice'];
+  function noteSheet(ref, key) {
+    const list = listFor(ref), x = list.find(i => i.key === key); if (!x) return;
+    const backToReview = st.reviewOpen;
+    const parts = x.note ? x.note.split(', ') : [];
+    const sel = new Set(parts.filter(p => QUICK_NOTES.includes(p)));
+    const other = parts.filter(p => !QUICK_NOTES.includes(p)).join(', ');
+    sheet(`<h2>Note</h2><div class="sub">${x.qty}× ${esc(x.name)}</div>
+      <div class="chips">${QUICK_NOTES.map(q => `<button class="chip ${sel.has(q) ? 'on' : ''}" data-n="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+      <input class="field" id="nn" value="${esc(other)}" placeholder="Other note…" autocomplete="off">
+      <button class="btn primary" style="width:100%" id="nsave">Save note</button>
+      ${x.note ? `<button class="btn danger" style="width:100%;margin-top:10px" id="nclear">Remove note</button>` : ''}`, el => {
+      const finish = note => {
+        x.note = note; save(); closeOverlay();
+        if (backToReview) reviewSheet(); render();
+      };
+      el.addEventListener('click', e => {
+        const ch = e.target.closest('[data-n]');
+        if (ch) { const n = ch.dataset.n; sel.has(n) ? sel.delete(n) : sel.add(n); ch.classList.toggle('on'); }
+        if (e.target.closest('#nsave')) {
+          const extra = el.querySelector('#nn').value.trim();
+          finish(QUICK_NOTES.filter(q => sel.has(q)).concat(extra ? [extra] : []).join(', '));
+        }
+        if (e.target.closest('#nclear')) finish('');
+      });
+    });
+  }
+
+  function itemSheet(itemId) {
+    const [c, i] = findItem(itemId); if (!i) return;
+    let qty = 1, choice = ''; const notes = new Set();
+    const opts = i.opts || [];
+    sheet(`<h2>${esc(i.name)}</h2><div class="sub">${esc(c.emoji + ' ' + c.name)}${i.price != null ? ' · ' + money(i.price) : ''}</div>
+      ${opts.length ? `<label class="lb">Choose one</label>
+        <div class="chips">${opts.map(o => `<button class="chip" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>` : ''}
+      <div class="bigstep"><button data-s="-1">−</button><span id="sq">1</span><button data-s="1">+</button></div>
+      <label class="lb">Note (optional)</label>
+      <div class="chips">${QUICK_NOTES.map(n => `<button class="chip" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>
+      <input class="field" id="snote" placeholder="Other note…" autocomplete="off">
+      <button class="btn primary" style="width:100%;height:58px;font-size:19px" id="sgo">Add to ${esc(targetName())}</button>`, el => {
+      el.addEventListener('click', e => {
+        const s = e.target.closest('[data-s]'), ch = e.target.closest('[data-n]'), op = e.target.closest('[data-o]');
+        if (s) { qty = Math.max(1, qty + Number(s.dataset.s)); el.querySelector('#sq').textContent = qty; vib(); }
+        if (ch) { const n = ch.dataset.n; notes.has(n) ? notes.delete(n) : notes.add(n); ch.classList.toggle('on'); }
+        if (op) { choice = op.dataset.o; el.querySelectorAll('[data-o]').forEach(b => b.classList.toggle('on', b === op)); }
+        if (e.target.closest('#sgo')) {
+          if (opts.length && !choice) { toast('Choose an option first'); return; }
+          const extra = el.querySelector('#snote').value.trim();
+          const note = [...notes, ...(extra ? [extra] : [])].join(', ');
+          closeOverlay(); addItem(itemId, qty, note, choice);
+        }
+      });
+    });
+  }
+
+  const EMOJIS = ['🍕', '🌯', '🍽️', '🥣', '🍟', '🥤', '🍰', '🍔', '🌮', '🥗', '🍗', '🥩', '🍝', '🍣', '🍜', '🥪', '🧆', '🍳', '☕', '🍺', '🍦', '⭐'];
+  function catForm(cat) {
+    let emoji = cat ? cat.emoji : '🍽️';
+    sheet(`<h2>${cat ? 'Edit category' : 'New category'}</h2><div class="sub"></div>
+      <label class="lb">Name</label><input class="field" id="fn" value="${esc(cat ? cat.name : '')}" placeholder="e.g. Pizza" autocomplete="off">
+      <label class="lb">Icon</label><div class="emojis">${EMOJIS.map(e => `<button data-e="${e}" class="${e === emoji ? 'on' : ''}">${e}</button>`).join('')}</div>
+      <button class="btn primary" style="width:100%" id="fsave">Save</button>
+      ${cat ? `<button class="btn danger" style="width:100%;margin-top:10px" id="fdel">Delete category</button>` : ''}`, el => {
+      setTimeout(() => !cat && el.querySelector('#fn').focus(), 250);
+      el.addEventListener('click', e => {
+        const eb = e.target.closest('[data-e]');
+        if (eb) { emoji = eb.dataset.e; el.querySelectorAll('[data-e]').forEach(b => b.classList.toggle('on', b === eb)); }
+        if (e.target.closest('#fsave')) {
+          const name = el.querySelector('#fn').value.trim(); if (!name) return el.querySelector('#fn').focus();
+          if (cat) { cat.name = name; cat.emoji = emoji; } else menu.push({ id: uid(), name, emoji, items: [] });
+          saveMenu(); closeOverlay(); render();
+        }
+        if (e.target.closest('#fdel') && confirm(`Delete “${cat.name}” and its ${cat.items.length} items?`)) {
+          menu = menu.filter(c => c !== cat); st.cat = null; saveMenu(); closeOverlay(); render();
+        }
+      });
+    });
+  }
+  function itemForm(cat, item) {
+    sheet(`<h2>${item ? 'Edit item' : 'New item'}</h2><div class="sub">${esc(cat.emoji + ' ' + cat.name)}</div>
+      <label class="lb">Name</label><input class="field" id="fn" value="${esc(item ? item.name : '')}" placeholder="e.g. Beef Shawarma Pizza" autocomplete="off">
+      <label class="lb">Price (optional)</label><input class="field" id="fp" inputmode="decimal" value="${item && item.price != null ? item.price : ''}" placeholder="0.00" autocomplete="off">
+      <button class="btn primary" style="width:100%" id="fsave">Save</button>
+      ${item ? '' : `<button class="btn" style="width:100%;margin-top:10px" id="fmore">Save and add another</button>`}
+      ${item ? `<button class="btn danger" style="width:100%;margin-top:10px" id="fdel">Delete item</button>` : ''}`, el => {
+      setTimeout(() => !item && el.querySelector('#fn').focus(), 250);
+      const doSave = () => {
+        const name = el.querySelector('#fn').value.trim(); if (!name) { el.querySelector('#fn').focus(); return false; }
+        const pr = el.querySelector('#fp').value.replace(',', '.').trim();
+        const price = pr === '' || isNaN(pr) ? null : Number(pr);
+        if (item) { item.name = name; item.price = price; } else cat.items.push({ id: uid(), name, price });
+        saveMenu(); return true;
+      };
+      el.addEventListener('click', e => {
+        if (e.target.closest('#fsave') && doSave()) { closeOverlay(); render(); }
+        if (e.target.closest('#fmore') && doSave()) { render(); itemForm(cat); }
+        if (e.target.closest('#fdel') && confirm(`Delete “${item.name}”?`)) {
+          cat.items = cat.items.filter(i => i !== item); saveMenu(); closeOverlay(); render();
+        }
+      });
+    });
+  }
+
+  // Big black screen for the cashier: one order, or all of them separated by name.
+  function cashier(list) {
+    const all = list.flatMap(o => o.items), total = totalOf(all), n = countOf(all);
+    const lines = items => sortedItems(items).map(o => `<div class="cl"><div class="n"><span class="q">${o.qty}×</span>${esc(o.name)}</div>${o.note ? `<div class="nt">→ ${esc(o.note)}</div>` : ''}</div>`).join('');
+    ov.innerHTML = `<div class="cashier"><div class="top"><span>${list.length > 1 ? list.length + ' orders · ' : ''}${n} ${pl(n)}</span><button id="cx">Close</button></div>
+      ${list.map(o => `<div class="og">${esc(o.name)}</div>` + lines(o.items)).join('')}
+      ${total != null ? `<div class="tot">Approx. total${list.length > 1 ? ' (all)' : ''}: ${money(total)}</div>` : ''}</div>`;
+    ov.querySelector('#cx').onclick = closeOverlay;
+  }
+
+  let toastTimer;
+  function toast(msg, undo) {
+    clearTimeout(toastTimer);
+    let t = document.querySelector('.toast'); if (t) t.remove();
+    t = document.createElement('div'); t.className = 'toast';
+    t.innerHTML = `<span class="m">${esc(msg)}</span>${undo ? '<button>Undo</button>' : ''}`;
+    document.body.appendChild(t);
+    if (undo) t.querySelector('button').onclick = () => { undo(); t.remove(); };
+    toastTimer = setTimeout(() => t.remove(), 2800);
+  }
+  async function copyText(text, okMsg) {
+    try { await navigator.clipboard.writeText(text); toast(okMsg); }
+    catch { sheet(`<h2>Copy this</h2><textarea class="field" readonly>${esc(text)}</textarea>`, el => el.querySelector('textarea').select()); }
+  }
+
+  // ---------- Events ----------
+  $('#tab-menu').onclick = () => { if (st.tab === 'menu') { st.cat = null; st.q = ''; st.edit = false; } st.tab = 'menu'; closeOverlay(); render(); $('#main').scrollTop = 0; };
+  $('#tab-order').onclick = () => { st.tab = 'order'; st.editOrder = null; closeOverlay(); render(); $('#main').scrollTop = 0; };
+
+  document.addEventListener('input', e => {
+    if (e.target.id === 'q') {
+      st.q = e.target.value; const pos = e.target.selectionStart;
+      renderMenu(); const q = $('#q'); q.focus(); try { q.setSelectionRange(pos, pos); } catch {}
+    }
+    if (e.target.id === 'oname') {
+      const o = findOrder(st.editOrder); if (!o) return;
+      o.name = e.target.value.trim() || 'Order ' + o.num; save();
+      $('#hdr h1').textContent = 'Edit ' + o.name;
+    }
+  });
+
+  document.addEventListener('click', e => {
+    // data-x: actions that also work inside sheets (quantities and notes)
+    const x = e.target.closest('[data-x]');
+    if (x) {
+      const r = x.dataset.r, k = x.dataset.k;
+      switch (x.dataset.x) {
+        case 'inc': changeQty(r, k, 1); break;
+        case 'dec': changeQty(r, k, -1); break;
+        case 'note': noteSheet(r, k); break;
+        case 'cleardraft':
+          if (confirm('Remove everything from this order?')) {
+            const backup = S.draft; S.draft = []; save(); closeOverlay(); render();
+            toast('Order cleared', () => { S.draft = backup; save(); render(); });
+          }
+          break;
+        case 'sname': {
+          const o = findOrder(st.editOrder); if (!o) break;
+          const base = x.dataset.v, used = S.orders.filter(z => z.name.startsWith(base + ' ')).length;
+          o.name = base === 'To go' ? 'To go' + (used ? ' ' + (used + 1) : '') : `${base} ${used + 1}`;
+          save(); render(); break;
+        }
+      }
+      return;
+    }
+    const el = e.target.closest('[data-a]'); if (!el) return;
+    if (ov.contains(el) && el.dataset.a !== 'finish') return;
+    const a = el.dataset.a, id = el.dataset.id;
+    switch (a) {
+      case 'home': st.cat = null; render(); $('#main').scrollTop = 0; break;
+      case 'cat': st.cat = id; render(); $('#main').scrollTop = 0; break;
+      case 'quick': e.stopPropagation(); addItem(id); break;
+      case 'minus': e.stopPropagation(); removeOne(id); break;
+      case 'item': itemSheet(id); break;
+      case 'clearq': st.q = ''; render(); break;
+      case 'review': reviewSheet(); break;
+      case 'finish': finishDraft(); break;
+      case 'doneadd': doneAdd(); break;
+      case 'godraft': S.target = null; save(); st.tab = 'menu'; st.edit = false; render(); $('#main').scrollTop = 0; break;
+      case 'showall': cashier(S.orders.filter(o => o.items.length)); break;
+      case 'oshow': cashier([findOrder(id)]); break;
+      case 'oedit': st.editOrder = id; render(); $('#main').scrollTop = 0; break;
+      case 'eback': st.editOrder = null; render(); break;
+      case 'oadd': startAdd(id); break;
+      case 'odel': deleteOrder(id); break;
+      case 'ocopy': { const o = findOrder(id); copyText(`${o.name}\n` + sortedItems(o.items).map(lineText).join('\n'), 'Order copied'); break; }
+      case 'edit': st.edit = true; st.cat = null; st.q = ''; render(); break;
+      case 'done': st.edit = false; st.cat = null; render(); break;
+      case 'cadd': catForm(); break;
+      case 'editcat': catForm(findCat(id)); break;
+      case 'cup': { const i = menu.findIndex(c => c.id === id); if (i > 0) { [menu[i - 1], menu[i]] = [menu[i], menu[i - 1]]; saveMenu(); render(); } break; }
+      case 'iadd': itemForm(findCat(st.cat)); break;
+      case 'iedit': { const [c, i] = findItem(id); itemForm(c, i); break; }
+      case 'iup': { const c = findCat(st.cat), i = c.items.findIndex(z => z.id === id); if (i > 0) { [c.items[i - 1], c.items[i]] = [c.items[i], c.items[i - 1]]; saveMenu(); render(); } break; }
+      case 'export': copyText(JSON.stringify(menu), 'Menu copied. Paste it in Notes to keep it.'); break;
+      case 'import':
+        sheet(`<h2>Restore menu</h2><div class="sub">Paste the backup text here. It replaces the current menu.</div>
+          <textarea class="field" id="imp" placeholder="Paste backup here"></textarea>
+          <button class="btn primary" style="width:100%" id="impgo">Restore</button>`, s => {
+          s.querySelector('#impgo').onclick = () => {
+            try {
+              const m = JSON.parse(s.querySelector('#imp').value);
+              if (!Array.isArray(m) || !m.every(c => c && c.name && Array.isArray(c.items))) throw 0;
+              m.forEach(c => { c.id ||= uid(); c.emoji ||= '🍽️'; c.items.forEach(i => { i.id ||= uid(); if (i.price === undefined) i.price = null; }); });
+              menu = m; saveMenu(); closeOverlay(); render(); toast('Menu restored');
+            } catch { toast('That text is not a valid backup'); }
+          };
+        });
+        break;
+      case 'reset':
+        if (confirm('Reset to the original Pita Fresh menu? Your menu changes will be lost.')) { menu = sampleMenu(); saveMenu(); render(); }
+        break;
+    }
+  });
+
+  render();
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
