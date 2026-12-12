@@ -6,25 +6,18 @@
 <title>Orders</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Orders">
-<meta name="theme-color" content="#f6f3ef" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#161412" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#000000">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
   :root {
-    --bg: #f6f3ef; --card: #ffffff; --ink: #1d1a17; --muted: #7a726a; --line: #e8e2db;
-    --accent: #e15226; --accent-ink: #ffffff; --soft: #fbe7df; --danger: #c62828;
-    --shadow: 0 1px 2px rgba(40,25,10,.06), 0 4px 14px rgba(40,25,10,.06);
+    --bg: #000000; --card: #1c1c1e; --ink: #ffffff; --muted: #8e8e93; --line: #2c2c2e;
+    --accent: #ff7a3d; --accent-ink: #ffffff; --soft: rgba(255,122,61,.16); --danger: #ff453a;
+    --shadow: none;
     --tabh: 64px;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #161412; --card: #221f1c; --ink: #f3eee8; --muted: #a39a90; --line: #34302b;
-      --soft: #3a2219; --shadow: none;
-    }
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
@@ -210,6 +203,66 @@
   .cashier .og { font-size: 22px; font-weight: 900; color: #ff7a4d; margin: 28px 0 2px; padding-bottom: 6px;
     border-bottom: 2px solid #ff7a4d; text-transform: uppercase; letter-spacing: .04em; }
   .cashier .og:first-of-type { margin-top: 0; }
+
+  /* ===== Design A · Limpio (dark, like iPhone dark mode) ===== */
+  :root { color-scheme: dark; }
+  header h1 { font-size: 32px; letter-spacing: -.03em; }
+  .icon-btn { background: var(--card); box-shadow: none; }
+  .search { background: var(--card); box-shadow: none; border-radius: 11px; height: 40px; }
+  .search input::placeholder { color: var(--muted); }
+
+  /* Category tiles: colored circle with the emoji, name and count below */
+  .grid { gap: 10px; }
+  .cat { background: var(--card); box-shadow: none; border-radius: 16px; padding: 12px; min-height: 104px;
+    justify-content: space-between; gap: 8px; }
+  .cat .em { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-size: 22px;
+    background: var(--tint, #2c2c2e); }
+  .cat .nm { font-size: 16px; line-height: 1.15; }
+  .cat .ct { font-size: 12.5px; margin-top: -6px; }
+  .cat .inorder { background: var(--accent); color: #fff; }
+
+  .list, .summary, .ocard { box-shadow: none; }
+  .list { border-radius: 16px; }
+  .row { border-bottom-color: #2c2c2e; }
+  .plus { background: rgba(255,122,61,.16); }
+  .minus { background: #2c2c2e; }
+  .stepper { background: #2c2c2e; }
+  .list.inset { background: #000; }
+  .list.inset .stepper { background: #1c1c1e; }
+
+  /* Bottom bar: dark gray pill with orange Finish */
+  .cartbar { background: #2c2c2e; border: 1px solid #3a3a3c; border-radius: 18px; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+  .cartbar .go { background: var(--accent); color: #fff; border-radius: 12px; }
+  .cartbar.adding { background: #0a84ff; border-color: #409cff; }
+  .cartbar.adding .go { background: #fff; color: #0a84ff; }
+  .addhead { background: rgba(10,132,255,.18); color: #64b5ff; border: 1px solid rgba(10,132,255,.35); }
+
+  /* Tab bar */
+  nav.tabs { background: rgba(18,18,18,.94); border-top-color: #2c2c2e; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+  .badge { background: #ff453a; }
+
+  /* Orders */
+  .ocard { border-radius: 16px; }
+  .ocard.draft { border-color: rgba(255,122,61,.6); background: #0d0d0d; }
+  .oc-b button { background: #2c2c2e; border-radius: 10px; }
+  .oc-b button.pri { background: var(--accent); }
+  .oc-l .note, .oline .note { color: #ff9f6b; }
+  .btn { box-shadow: none; background: #1c1c1e; }
+  .btn.primary { background: var(--accent); }
+
+  /* Sheets, chips, fields */
+  .scrim { background: rgba(0,0,0,.6); }
+  .sheet { background: #1c1c1e; }
+  .grab { background: #3a3a3c; }
+  .chip { background: #2c2c2e; }
+  .field { background: #000; border-color: #3a3a3c; }
+  .bigstep button { background: rgba(255,122,61,.16); }
+  .emojis button { background: #2c2c2e; }
+  .mini { background: #2c2c2e; }
+  .edit-row { border-bottom-color: #2c2c2e; }
+  .eline { border-bottom-color: #2c2c2e; }
+  .toast { background: #2c2c2e; border: 1px solid #3a3a3c; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+  .toast button { color: #ff9f6b; }
 </style>
 </head>
 <body>
@@ -454,17 +507,19 @@
         : `<div class="empty"><div class="em">🤷</div>No items match “${esc(st.q)}”.</div>`;
     } else {
       body += menu.length
-        ? `<div class="grid">${menu.map(c => {
+        ? `<div class="grid">${menu.map((c, ci) => {
             const n = qtyOfCat(c);
             return `<button class="cat" data-a="cat" data-id="${c.id}">
               ${n ? `<span class="inorder">${n}</span>` : ''}
-              <span class="em">${esc(c.emoji)}</span><span class="nm">${esc(c.name)}</span>
+              <span class="em" style="--tint:${TINTS[ci % TINTS.length]}">${esc(c.emoji)}</span><span class="nm">${esc(c.name)}</span>
               <span class="ct">${c.items.length} ${pl(c.items.length)}</span></button>`;
           }).join('')}</div>`
         : `<div class="empty"><div class="em">📖</div>The menu is empty.<br>Tap ✏️ to add categories.</div>`;
     }
     $('#main').innerHTML = body;
   }
+  // Dark tinted circles behind the category emojis (design A)
+  const TINTS = ['#3d2a1c', '#1f3324', '#3d1f22', '#3b3119', '#1d2a40', '#1d3a2b', '#33223f', '#3d2d18', '#3a2418', '#3d1f2e', '#1a3340', '#3b2a14'];
   function itemRow(i, c) {
     const n = qtyOfItem(i.id);
     const sub = [c ? c.emoji + ' ' + c.name : '', money(i.price)].filter(Boolean).join(' · ');
