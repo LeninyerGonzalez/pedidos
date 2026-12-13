@@ -8,81 +8,145 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Orders">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#09090b">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" as="font" href="fredoka.woff2" type="font/woff2" crossorigin>
 <style>
+/* Grafito */
+  @font-face {
+    font-family: Fredoka;
+    src: url('fredoka.woff2') format('woff2');
+    font-weight: 300 700;
+    font-display: swap;
+  }
   :root {
-    --bg: #000000; --card: #1c1c1e; --ink: #ffffff; --muted: #8e8e93; --line: #2c2c2e;
-    --accent: #ff7a3d; --accent-ink: #ffffff; --soft: rgba(255,122,61,.16); --danger: #ff453a;
-    --shadow: none;
-    --tabh: 64px;
+    color-scheme: dark;
+    --bg: #09090b; --card: #1c1c1f; --raised: #2a2a2f; --line: #38383f;
+    --ink: #f8f8fa; --muted: #b4b4bf; --accent: #599eff; --primary: #2868d8;
+    --accent-ink: #fff; --soft: #192b47; --danger: #ff8585; --shadow: none;
+    --tabh: 54px;
+    --gutter: clamp(9px, 2.8vw, 16px);
+    --top: env(safe-area-inset-top, 0px);
+    --bottom: env(safe-area-inset-bottom, 0px);
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
-    font: 17px/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-    -webkit-user-select: none; user-select: none; overscroll-behavior: none; }
-  button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
-  input, textarea { font: inherit; color: var(--ink); -webkit-user-select: text; user-select: text; }
+  html, body { height: 100%; margin: 0; background: var(--bg); color: var(--ink);
+    font: 450 17px/1.3 Fredoka, ui-rounded, -apple-system, sans-serif; overscroll-behavior: none;
+    -webkit-user-select: none; user-select: none; -webkit-text-size-adjust: 100%; }
+  body { display: flex; flex-direction: column; margin: auto; max-width: 720px;
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); overflow: hidden; }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
+  button:active { opacity: .72; }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  input, textarea { -webkit-user-select: text; user-select: text; }
+  svg { display: block; flex: none; width: 24px; height: 24px; pointer-events: none; }
+  .art { color: #c2c2c9; }
+  .app { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+  header { display: flex; align-items: center; gap: 6px; padding: calc(var(--top) + 10px) var(--gutter) 8px; }
+  h1, h2 { margin: 0; font-weight: 650; line-height: 1.1; }
+  h1 { font-size: clamp(28px, 9vw, 38px); flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .brand { display: flex; align-items: center; justify-content: center; flex: 1; gap: 3px;
+    font-size: clamp(30px, 10vw, 44px); font-weight: 700; letter-spacing: -.025em; line-height: 1; }
+  .brand svg { width: 2.45em; height: 1.55em; color: var(--accent); }
+  .icon-btn { width: 44px; height: 44px; display: grid; place-items: center; color: var(--accent); flex: none; }
+  .back svg { width: 30px; height: 30px; }
+  main { flex: 1; min-height: 0; overflow-y: auto; padding: 0 var(--gutter) 12px; }
+  .menu-title { flex: none; margin: 0 6px 10px; font-size: clamp(31px, 10vw, 42px); }
+  .search { display: flex; align-items: center; gap: 9px; margin: 0 3px 14px; padding: 0 12px;
+    height: 43px; background: var(--raised); border: 1px solid #62626c; color: var(--muted); border-radius: 12px; }
+  .search:focus-within { border-color: var(--accent); }
+  .search svg { width: 20px; }
+  .search input { flex: 1; min-width: 0; border: 0; padding: 0; height: 100%; background: none; outline: 0;
+    color: var(--ink); font-weight: 500; }
+  .search input::placeholder { color: var(--muted); }
+  .search input::-webkit-search-cancel-button { display: none; }
+  .clear { width: 38px; height: 40px; margin-right: -9px; }
+  .addhead { background: var(--soft); color: var(--ink); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; font-size: 15px; }
 
-  .app { display: flex; flex-direction: column; height: 100%; }
-  header { padding: calc(env(safe-area-inset-top) + 10px) 16px 10px; display: flex; align-items: center; gap: 10px;
-    background: var(--bg); position: sticky; top: 0; z-index: 5; }
-  header h1 { font-size: 28px; font-weight: 800; margin: 0; flex: 1; letter-spacing: -.02em;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .icon-btn { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
-    background: var(--card); box-shadow: var(--shadow); font-size: 20px; flex: none; }
-  .back { font-size: 26px; font-weight: 600; color: var(--accent); }
-  main { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
-    padding: 4px 16px calc(var(--tabh) + env(safe-area-inset-bottom) + 24px); }
-
-  /* Tab bar */
-  nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex;
-    padding-bottom: env(safe-area-inset-bottom); background: var(--card); border-top: 1px solid var(--line); }
-  nav.tabs button { flex: 1; height: var(--tabh); display: flex; flex-direction: column; align-items: center;
-    justify-content: center; gap: 2px; color: var(--muted); font-size: 12px; font-weight: 600; position: relative; }
-  nav.tabs button .ti { font-size: 24px; line-height: 1; }
-  nav.tabs button.on { color: var(--accent); }
-  .badge { position: absolute; top: 6px; left: calc(50% + 6px); min-width: 20px; height: 20px; padding: 0 6px;
-    border-radius: 10px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 700;
-    display: grid; place-items: center; }
+  /* Spread the grid over the available height. Compact screens can scroll. */
+  main:has(.grid) { display: flex; flex-direction: column; }
+  main:has(.grid) > * { flex-shrink: 0; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px;
+    flex: 1 0 auto; align-content: start; grid-auto-rows: minmax(min-content, 1fr); }
+  .cat { display: flex; position: relative; align-items: center; text-align: left; gap: 6px;
+    background: var(--card); border-radius: 14px; padding: 6px 7px;
+    min-height: 56px; }
+  .cat .art { width: 33%; height: clamp(42px, 12vw, 64px); }
+  .cat .nm { font-size: clamp(14px, 4.48vw, 20px); line-height: 1.07; font-weight: 620; overflow-wrap: anywhere; }
+  .badge, .inorder { display: grid; place-items: center; min-width: 21px; height: 21px; padding: 0 5px;
+    border-radius: 20px; font-weight: 600; font-size: 14px; color: white; background: var(--primary); }
+  .inorder { position: absolute; top: 2px; right: 3px; min-width: 19px; height: 19px; font-size: 13px; }
+  .inorder ~ .nm { margin-top: 15px; }
   .badge[hidden] { display: none; }
   .badge.pop { animation: pop .3s ease; }
-  @keyframes pop { 50% { transform: scale(1.35); } }
+  @keyframes pop { 50% { transform: scale(1.25); } }
 
-  /* Search */
-  .search { display: flex; align-items: center; gap: 8px; background: var(--card); border-radius: 14px;
-    padding: 0 12px; height: 46px; box-shadow: var(--shadow); margin-bottom: 14px; }
-  .search input { flex: 1; border: 0; outline: 0; background: none; height: 100%; font-size: 17px; }
-  .search .clear { font-size: 18px; color: var(--muted); padding: 6px; }
+  /* Dish details and quick quantity controls are separate touch targets. */
+  .list { background: var(--card); border-radius: 16px; overflow: hidden; }
+  .row { display: flex; align-items: center; gap: 6px; padding: 5px 6px; min-height: 74px;
+    border-bottom: 1px solid var(--line); }
+  .row:last-child { border-bottom-color: transparent; }
+  .row.selected { border-radius: 12px; box-shadow: inset 0 0 0 1px var(--accent); background: #17181b; border-color: transparent; }
+  .row .main { flex: 1; min-width: 0; display: flex; gap: 10px; align-items: center; text-align: left; min-height: 60px; }
+  .row .art { width: clamp(62px, 24vw, 105px); height: clamp(46px, 16vw, 68px); }
+  .row .t { font-weight: 620; font-size: clamp(17px, 5vw, 21px); line-height: 1.09; }
+  .row .s { display: block; color: #dedee3; font-size: 16px; font-weight: 450; margin-top: 3px; }
+  .row .t, .edit-row .t, .eline, .oc-l, .sheet, .cashier { overflow-wrap: anywhere; }
+  .counter { display: flex; align-items: center; border-radius: 12px; background: var(--raised); }
+  .qty { line-height: 32px; min-width: 30px; text-align: center; background: var(--bg); border-radius: 6px;
+    padding: 0 4px; font-size: 19px; font-weight: 600; }
+  .minus, .plus { display: grid; place-items: center; color: var(--accent); width: 44px; height: 44px;
+    background: var(--raised); border-radius: 50%; }
+  .counter button { background: transparent; }
+  .counter svg, .plus svg { stroke-width: 3.3; }
 
-  /* Category grid */
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .cat { background: var(--card); border-radius: 18px; padding: 16px 14px; text-align: left; box-shadow: var(--shadow);
-    display: flex; flex-direction: column; gap: 6px; min-height: 112px; position: relative; }
-  .cat:active, .row:active, .btn:active, .icon-btn:active { transform: scale(.97); }
-  .cat .em { font-size: 34px; line-height: 1; }
-  .cat .nm { font-weight: 700; font-size: 18px; }
-  .cat .ct { color: var(--muted); font-size: 13px; }
-  .cat .inorder { position: absolute; top: 12px; right: 12px; background: var(--soft); color: var(--accent);
-    font-weight: 700; font-size: 13px; border-radius: 10px; padding: 2px 8px; }
+  /* Footer takes its own space so long menus remain scrollable to the last item. */
+  #cartbar { flex: none; }
+  .cartbar { display: flex; align-items: center; gap: 10px; padding: 8px 14px 8px 19px;
+    background: var(--card); border-radius: 16px 16px 0 0; }
+  .cartbar .info { flex: 1; min-width: 0; text-align: left; }
+  .cartbar .info b { display: block; font-size: 21px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cartbar .info span { display: block; font-size: 15px; }
+  .cartbar .info svg { float: right; margin: 10px 3px; }
+  .cartbar .go { display: flex; gap: 5px; align-items: center; justify-content: center;
+    background: var(--primary); color: white; border-radius: 12px; font-weight: 620; font-size: 21px; min-width: 32%; height: 46px; }
+  .cartbar.adding { box-shadow: inset 0 2px var(--accent); }
+  nav.tabs { display: flex; flex: none; padding-bottom: var(--bottom); }
+  nav.tabs button { display: flex; flex: 1; justify-content: center; align-items: center; gap: 7px;
+    height: var(--tabh); font-size: 18px; font-weight: 600; color: #e4e4e7; position: relative; }
+  nav.tabs .on { color: var(--accent); }
+  nav.tabs .on::after { content: ''; position: absolute; bottom: 3px; width: 44%; height: 3px; border-radius: 8px; background: currentColor; }
+  body.hasbar .toast { bottom: calc(var(--tabh) + var(--bottom) + 72px); }
+  @media (max-width: 370px) {
+    .cat { gap: 4px; padding: 5px; }
+    .cat .art { width: 29%; }
+    .row .art { width: 18vw; }
+    .row .main { gap: 5px; }
+    .counter button { width: 38px; }
+    .cartbar { padding-inline: 10px; }
+    .cartbar .go { font-size: 18px; }
+    .cartbar .info b { font-size: 18px; }
+  }
+  @media (max-height: 729px) {
+    :root { --tabh: 48px; }
+    header { padding-block: calc(var(--top) + 4px) 4px; }
+    .brand { font-size: 29px; }
+    .menu-title { font-size: 28px; margin-bottom: 6px; }
+    .search { margin-bottom: 9px; }
+    .grid { gap: 5px; }
+    .cat { min-height: 52px; padding-block: 4px; }
+    .cat .art { height: 40px; }
+  }
+  @media (max-height: 450px) {
+    .brand { font-size: 23px; }
+    .menu-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .search { margin-bottom: 6px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
 
-  /* Item rows */
-  .list { background: var(--card); border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; }
-  .row { display: flex; align-items: center; gap: 12px; padding: 14px 12px 14px 16px; min-height: 62px;
-    border-bottom: 1px solid var(--line); width: 100%; text-align: left; }
-  .row:last-child { border-bottom: 0; }
-  .row .main { flex: 1; min-width: 0; }
-  .row .t { font-weight: 600; }
-  .row .s { color: var(--muted); font-size: 14px; margin-top: 1px; }
-  .row .qty { background: var(--accent); color: #fff; font-weight: 800; border-radius: 10px; min-width: 28px;
-    height: 28px; display: grid; place-items: center; font-size: 14px; padding: 0 7px; }
-  .plus { width: 44px; height: 44px; border-radius: 14px; background: var(--soft); color: var(--accent);
-    font-size: 26px; font-weight: 700; display: grid; place-items: center; flex: none; }
-  .section-t { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em;
-    margin: 18px 4px 8px; }
-  .section-t:first-child { margin-top: 4px; }
 
   /* Order */
   .oline { display: flex; align-items: center; gap: 10px; padding: 12px 10px 12px 16px; border-bottom: 1px solid var(--line); }
@@ -123,7 +187,7 @@
   .bigstep span { font-size: 40px; font-weight: 800; min-width: 50px; text-align: center; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
   .chip { padding: 8px 12px; border-radius: 20px; background: var(--bg); font-size: 15px; font-weight: 600; }
-  .chip.on { background: var(--accent); color: #fff; }
+  .chip.on { color: #fff; }
   .field { width: 100%; height: 48px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg);
     padding: 0 12px; outline: 0; margin-bottom: 12px; font-size: 17px; }
   .field:focus { border-color: var(--accent); }
@@ -135,21 +199,21 @@
 
   /* Toast */
   .toast { position: fixed; left: 16px; right: 16px; bottom: calc(var(--tabh) + env(safe-area-inset-bottom) + 12px);
-    background: #1d1a17; color: #fff; border-radius: 14px; padding: 12px 14px; display: flex; align-items: center;
+    background: var(--raised); color: #fff; border-radius: 14px; padding: 12px 14px; display: flex; align-items: center;
     gap: 10px; z-index: 40; box-shadow: 0 8px 24px rgba(0,0,0,.25); animation: up .2s ease; }
   .toast .m { flex: 1; font-weight: 600; font-size: 15px; }
-  .toast button { color: #ffb398; font-weight: 700; padding: 6px 4px; }
+  .toast button { color: var(--accent); font-weight: 700; padding: 6px 4px; }
 
   /* Cashier view */
   .cashier { position: fixed; inset: 0; z-index: 60; background: #000; color: #fff; overflow-y: auto;
     padding: calc(env(safe-area-inset-top) + 18px) 22px calc(env(safe-area-inset-bottom) + 30px); }
   .cashier .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
   .cashier .top span { color: #999; font-size: 15px; font-weight: 600; }
-  .cashier .top button { color: #ffb398; font-weight: 700; font-size: 17px; padding: 8px 0; }
+  .cashier .top button { color: var(--accent); font-weight: 700; font-size: 17px; padding: 8px 0; }
   .cashier .cl { padding: 12px 0; border-bottom: 1px solid #2a2a2a; }
-  .cashier .cl .q { color: #ff7a4d; font-weight: 900; margin-right: 10px; }
+  .cashier .cl .q { color: var(--accent); font-weight: 900; margin-right: 10px; }
   .cashier .cl .n { font-size: 30px; font-weight: 800; line-height: 1.15; }
-  .cashier .cl .nt { font-size: 20px; color: #ffcf6b; margin-top: 4px; }
+  .cashier .cl .nt { font-size: 20px; color: var(--muted); margin-top: 4px; }
   .cashier .tot { margin-top: 20px; font-size: 20px; color: #bbb; font-weight: 700; }
 
   .edit-row { display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 14px; border-bottom: 1px solid var(--line); }
@@ -158,24 +222,6 @@
   .mini { width: 36px; height: 36px; border-radius: 10px; background: var(--bg); display: grid; place-items: center;
     font-size: 16px; flex: none; }
   .hint { color: var(--muted); font-size: 14px; margin: 10px 4px 0; }
-
-  /* Order being built: bottom bar with Finish */
-  .cartbar { position: fixed; left: 12px; right: 12px; bottom: calc(var(--tabh) + env(safe-area-inset-bottom) + 10px); z-index: 20;
-    display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 16px; border-radius: 18px;
-    background: var(--accent); color: #fff; box-shadow: 0 8px 24px rgba(0,0,0,.25); animation: up .2s ease; }
-  .cartbar.adding { background: #2563eb; }
-  .cartbar .info { flex: 1; min-width: 0; text-align: left; color: inherit; display: block; }
-  .cartbar .info b { display: block; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .cartbar .info span { font-size: 13px; opacity: .9; }
-  .cartbar .go { background: #fff; color: var(--accent); font-weight: 800; height: 46px; padding: 0 16px; border-radius: 13px; flex: none; }
-  .cartbar.adding .go { color: #2563eb; }
-  body.hasbar main { padding-bottom: calc(var(--tabh) + env(safe-area-inset-bottom) + 100px); }
-  body.hasbar .toast { bottom: calc(var(--tabh) + env(safe-area-inset-bottom) + 86px); }
-  .minus { width: 44px; height: 44px; border-radius: 14px; background: var(--bg); color: var(--accent);
-    font-size: 26px; font-weight: 700; display: grid; place-items: center; flex: none; }
-  .nexthint { color: var(--muted); font-size: 14px; margin: -2px 4px 12px; }
-  .nexthint b { color: var(--accent); }
-  .addhead { background: #2563eb; color: #fff; border-radius: 14px; padding: 10px 14px; margin-bottom: 12px; font-size: 15px; }
 
   /* Orders list */
   .ocard { background: var(--card); border-radius: 18px; box-shadow: var(--shadow); padding: 14px 16px 12px; margin-bottom: 14px; }
@@ -200,69 +246,27 @@
   .list.inset { box-shadow: none; background: var(--bg); }
   .list.inset .stepper { background: var(--card); }
   .scrim.noanim, .sheet.noanim { animation: none; }
-  .cashier .og { font-size: 22px; font-weight: 900; color: #ff7a4d; margin: 28px 0 2px; padding-bottom: 6px;
-    border-bottom: 2px solid #ff7a4d; text-transform: uppercase; letter-spacing: .04em; }
+  .cashier .og { font-size: 22px; font-weight: 900; color: var(--accent); margin: 28px 0 2px; padding-bottom: 6px;
+    border-bottom: 2px solid var(--accent); text-transform: uppercase; letter-spacing: .04em; }
   .cashier .og:first-of-type { margin-top: 0; }
 
-  /* ===== Design A · Limpio (dark, like iPhone dark mode) ===== */
-  :root { color-scheme: dark; }
-  header h1 { font-size: 32px; letter-spacing: -.03em; }
-  .icon-btn { background: var(--card); box-shadow: none; }
-  .search { background: var(--card); box-shadow: none; border-radius: 11px; height: 40px; }
-  .search input::placeholder { color: var(--muted); }
 
-  /* Category tiles: colored circle with the emoji, name and count below */
-  .grid { gap: 10px; }
-  .cat { background: var(--card); box-shadow: none; border-radius: 16px; padding: 12px; min-height: 104px;
-    justify-content: space-between; gap: 8px; }
-  .cat .em { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-size: 22px;
-    background: var(--tint, #2c2c2e); }
-  .cat .nm { font-size: 16px; line-height: 1.15; }
-  .cat .ct { font-size: 12.5px; margin-top: -6px; }
-  .cat .inorder { background: var(--accent); color: #fff; }
-
-  .list, .summary, .ocard { box-shadow: none; }
-  .list { border-radius: 16px; }
-  .row { border-bottom-color: #2c2c2e; }
-  .plus { background: rgba(255,122,61,.16); }
-  .minus { background: #2c2c2e; }
-  .stepper { background: #2c2c2e; }
-  .list.inset { background: #000; }
-  .list.inset .stepper { background: #1c1c1e; }
-
-  /* Bottom bar: dark gray pill with orange Finish */
-  .cartbar { background: #2c2c2e; border: 1px solid #3a3a3c; border-radius: 18px; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
-  .cartbar .go { background: var(--accent); color: #fff; border-radius: 12px; }
-  .cartbar.adding { background: #0a84ff; border-color: #409cff; }
-  .cartbar.adding .go { background: #fff; color: #0a84ff; }
-  .addhead { background: rgba(10,132,255,.18); color: #64b5ff; border: 1px solid rgba(10,132,255,.35); }
-
-  /* Tab bar */
-  nav.tabs { background: rgba(18,18,18,.94); border-top-color: #2c2c2e; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
-  .badge { background: #ff453a; }
-
-  /* Orders */
-  .ocard { border-radius: 16px; }
-  .ocard.draft { border-color: rgba(255,122,61,.6); background: #0d0d0d; }
-  .oc-b button { background: #2c2c2e; border-radius: 10px; }
-  .oc-b button.pri { background: var(--accent); }
-  .oc-l .note, .oline .note { color: #ff9f6b; }
-  .btn { box-shadow: none; background: #1c1c1e; }
-  .btn.primary { background: var(--accent); }
-
-  /* Sheets, chips, fields */
-  .scrim { background: rgba(0,0,0,.6); }
-  .sheet { background: #1c1c1e; }
-  .grab { background: #3a3a3c; }
-  .chip { background: #2c2c2e; }
-  .field { background: #000; border-color: #3a3a3c; }
-  .bigstep button { background: rgba(255,122,61,.16); }
-  .emojis button { background: #2c2c2e; }
-  .mini { background: #2c2c2e; }
-  .edit-row { border-bottom-color: #2c2c2e; }
-  .eline { border-bottom-color: #2c2c2e; }
-  .toast { background: #2c2c2e; border: 1px solid #3a3a3c; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
-  .toast button { color: #ff9f6b; }
+  .oc-b button, .chip, .emojis button, .mini, .stepper { background: var(--raised); }
+  .chip.on, .oc-b button.pri, .btn.primary { background: var(--primary); }
+  .btn.danger { background: transparent; }
+  .notebtn.empty { color: var(--muted); }
+  .edit-row .t { font-weight: 600; }
+  .edit-row .s { font-size: 14px; color: var(--muted); }
+  .mini svg { width: 18px; color: var(--accent); }
+  .edit-row .art, .emojis .art { display: inline-block; width: 30px; height: 30px; vertical-align: middle; }
+  .empty svg { margin: 0 auto; width: 52px; height: 52px; }
+  .custom { display: grid; place-items: center; filter: grayscale(1); font-size: 30px; flex: none; }
+  .toast { max-width: 600px; margin: auto; border: 1px solid var(--line); pointer-events: none; }
+  .toast button { pointer-events: auto; }
+  .toast .m { overflow-wrap: anywhere; }
+  body:has(.scrim) .toast { z-index: 55; bottom: auto; top: calc(var(--top) + 8px); }
+  .scrim { justify-content: center; background: rgba(0,0,0,.65); }
+  .sheet { max-width: 720px; }
 </style>
 </head>
 <body>
@@ -270,11 +274,11 @@
   <header id="hdr"></header>
   <main id="main"></main>
 </div>
-<nav class="tabs">
-  <button id="tab-menu" class="on"><span class="ti">📖</span>Menu</button>
-  <button id="tab-order"><span class="ti">🧾</span>Orders<span class="badge" id="badge" hidden>0</span></button>
-</nav>
 <div id="cartbar"></div>
+<nav class="tabs" aria-label="Main">
+  <button id="tab-menu" class="on"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="2" width="9" height="9" rx="2"/><rect x="13" y="2" width="9" height="9" rx="2"/><rect x="2" y="13" width="9" height="9" rx="2"/><rect x="13" y="13" width="9" height="9" rx="2"/></svg>Menu</button>
+  <button id="tab-order"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 22V5q0-3 3-3h10q3 0 3 3v17l-4-3-4 3-4-3zM8 7h8m-8 5h6"/></svg>Orders<span class="badge" id="badge" hidden>0</span></button>
+</nav>
 <div id="overlay"></div>
 
 <script>
@@ -469,7 +473,7 @@
   function whereHint() {
     return S.target
       ? `<div class="addhead">Adding to <b>${esc(targetName())}</b>. Use + to add and − to remove, then tap Done.</div>`
-      : `<div class="nexthint">Items you tap go to <b>${esc(targetName())}</b></div>`;
+      : '';
   }
   function renderBar() {
     const bar = $('#cartbar');
@@ -481,52 +485,78 @@
     bar.innerHTML = S.target
       ? `<div class="cartbar adding"><div class="info"><b>Adding to ${esc(targetName())}</b><span>${sub}</span></div>
            <button class="go" data-a="doneadd">Done ✓</button></div>`
-      : `<div class="cartbar"><button class="info" data-a="review"><b>${esc(targetName())} · ${sub}</b><span>Tap to review or add notes</span></button>
-           <button class="go" data-a="finish">Finish ✓</button></div>`;
+      : `<div class="cartbar"><button class="info" data-a="review" aria-label="Review ${esc(targetName())}, ${sub} and add notes">${icon('up')}<b>${esc(targetName())}</b><span>${sub}</span></button>
+           <button class="go" data-a="finish">Finish ${icon('check')}</button></div>`;
   }
 
   function renderMenu() {
     const cat = st.cat && findCat(st.cat);
     if (st.cat && !cat) st.cat = null;
     if (cat) {
-      $('#hdr').innerHTML = `<button class="icon-btn back" data-a="home" aria-label="Back">‹</button><h1>${esc(cat.emoji)} ${esc(cat.name)}</h1>`;
+      $('#hdr').innerHTML = `<button class="icon-btn back" data-a="home" aria-label="Back">${icon('back')}</button><h1>${esc(cat.name)}</h1>`;
       $('#main').innerHTML = whereHint() + (cat.items.length
-        ? `<div class="list">${cat.items.map(i => itemRow(i)).join('')}</div>`
-        : `<div class="empty"><div class="em">🍽️</div>This category is empty.<br>Add items in ✏️ Edit menu.</div>`);
+        ? `<div class="dishes">${cat.items.map(i => itemRow(i, cat)).join('')}</div>`
+        : `<div class="empty"><div class="em">${art('plate')}</div>This category is empty.<br>Add items in Edit menu.</div>`);
       return;
     }
-    $('#hdr').innerHTML = `<h1>Menu</h1><button class="icon-btn" data-a="edit" aria-label="Edit menu">✏️</button>`;
+    $('#hdr').innerHTML = `<div class="brand">${art('pita')}Pita Fresh</div><button class="icon-btn" data-a="edit" aria-label="Edit menu">${icon('edit')}</button>`;
     const q = st.q.trim().toLowerCase();
-    let body = whereHint() + `<div class="search"><span>🔎</span><input id="q" type="search" placeholder="Search menu…" value="${esc(st.q)}" autocomplete="off">${st.q ? '<button class="clear" data-a="clearq">✕</button>' : ''}</div>`;
+    let body = whereHint() + `<h1 class="menu-title">Menu</h1><div class="search">${icon('search')}<input id="q" type="search" aria-label="Search menu" placeholder="Search menu" value="${esc(st.q)}" autocomplete="off">${st.q ? '<button class="clear" aria-label="Clear search" data-a="clearq">✕</button>' : ''}</div>`;
     if (q) {
       const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
       const nq = norm(q), hits = [];
       menu.forEach(c => c.items.forEach(i => { if (norm(i.name).includes(nq)) hits.push([c, i]); }));
       body += hits.length
-        ? `<div class="list">${hits.map(([c, i]) => itemRow(i, c)).join('')}</div>`
-        : `<div class="empty"><div class="em">🤷</div>No items match “${esc(st.q)}”.</div>`;
+        ? `<div class="dishes">${hits.map(([c, i]) => itemRow(i, c, true)).join('')}</div>`
+        : `<div class="empty"><div class="em">${icon('search')}</div>No items match “${esc(st.q)}”.</div>`;
     } else {
       body += menu.length
-        ? `<div class="grid">${menu.map((c, ci) => {
+        ? `<div class="grid">${menu.map(c => {
             const n = qtyOfCat(c);
             return `<button class="cat" data-a="cat" data-id="${c.id}">
               ${n ? `<span class="inorder">${n}</span>` : ''}
-              <span class="em" style="--tint:${TINTS[ci % TINTS.length]}">${esc(c.emoji)}</span><span class="nm">${esc(c.name)}</span>
-              <span class="ct">${c.items.length} ${pl(c.items.length)}</span></button>`;
+              ${categoryIcon(c.emoji)}<span class="nm">${esc(c.name)}</span></button>`;
           }).join('')}</div>`
-        : `<div class="empty"><div class="em">📖</div>The menu is empty.<br>Tap ✏️ to add categories.</div>`;
+        : `<div class="empty"><div class="em">${art('pita')}</div>The menu is empty.<br>Tap Edit menu to add categories.</div>`;
     }
     $('#main').innerHTML = body;
   }
-  // Dark tinted circles behind the category emojis (design A)
-  const TINTS = ['#3d2a1c', '#1f3324', '#3d1f22', '#3b3119', '#1d2a40', '#1d3a2b', '#33223f', '#3d2d18', '#3a2418', '#3d1f2e', '#1a3340', '#3b2a14'];
-  function itemRow(i, c) {
+  // Keep user-defined categories and their stored icons intact.
+  const categoryArt = new Map([
+    ['🧆', 'hummus'], ['🥗', 'salad'], ['🍕', 'pizza'], ['🥟', 'calzone'],
+    ['🍽️', 'plate'], ['🌱', 'leaf'], ['🌯', 'sandwich'], ['🍗', 'chicken'],
+    ['🍟', 'fries'], ['🍰', 'cake'], ['🥤', 'drink'], ['🍹', 'juice']
+  ]);
+  const dishArt = new Map([
+    ['Beef Shawarma', 'beef'], ['Chicken Shawarma', 'shawarma'], ['Gyros', 'gyro'],
+    ['Chicken Kabob', 'kabob'], ['Beef Kafta Kabob', 'kafta'], ['Lamb Kabob', 'lamb'],
+    ['Meat Combo', 'combo'], ['Hummus', 'hummus'], ['French Fries', 'fries']
+  ]);
+  const art = id => `<svg class="art" aria-hidden="true"><use href="menu.svg#${id}"/></svg>`;
+  const categoryIcon = emoji => categoryArt.has(emoji) ? art(categoryArt.get(emoji))
+    : `<span class="art custom" aria-hidden="true">${esc(emoji || '🍽️')}</span>`;
+  const paths = {
+    edit: 'M4 16 16 4a2.8 2.8 0 0 1 4 4L8 20l-5 1zM14 6l4 4',
+    back: 'M15 5l-7 7 7 7', up: 'M5 15l7-7 7 7', check: 'M4 12l5 5L20 6',
+    plus: 'M5 12h14M12 5v14', minus: 'M5 12h14',
+    search: 'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6'
+  };
+  const icon = key => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[key]}"/></svg>`;
+
+  function itemRow(i, cat, searching = false) {
     const n = qtyOfItem(i.id);
-    const sub = [c ? c.emoji + ' ' + c.name : '', money(i.price)].filter(Boolean).join(' · ');
-    return `<div class="row" data-a="item" data-id="${i.id}" role="button">
-      <div class="main"><div class="t">${esc(i.name)}</div>${sub ? `<div class="s">${esc(sub)}</div>` : ''}</div>
-      ${n ? `<button class="minus" data-a="minus" data-id="${i.id}" aria-label="Remove one">−</button><span class="qty">${n}</span>` : ''}
-      <button class="plus" data-a="quick" data-id="${i.id}" aria-label="Add one">+</button></div>`;
+    const sub = [searching ? cat.name : '', money(i.price)].filter(Boolean).join(' · ');
+    const drawing = dishArt.has(i.name) ? art(dishArt.get(i.name)) : categoryIcon(cat.emoji);
+    const add = `<button class="plus" data-a="quick" data-id="${i.id}" aria-label="Add one ${esc(i.name)}">${icon('plus')}</button>`;
+    return `<div class="row${n ? ' selected' : ''}">
+      <button class="main" data-a="item" data-id="${i.id}">${drawing}
+        <span class="t">${esc(i.name)}${sub ? `<span class="s">${esc(sub)}</span>` : ''}</span>
+      </button>
+      ${n ? `<div class="counter">
+        <button class="minus" data-a="minus" data-id="${i.id}" aria-label="Remove one ${esc(i.name)}">${icon('minus')}</button>
+        <span class="qty">${n}</span>${add}</div>` : add}
+    </div>`;
   }
 
   function orderLines(items) {
@@ -534,35 +564,35 @@
   }
   function renderOrders() {
     const withItems = S.orders.filter(o => o.items.length);
-    $('#hdr').innerHTML = `<h1>Orders</h1>${withItems.length > 1 ? `<button class="btn primary" style="height:40px" data-a="showall">📣 Show all</button>` : ''}`;
+    $('#hdr').innerHTML = `<h1>Orders</h1>${withItems.length > 1 ? `<button class="btn primary" style="height:40px" data-a="showall">Show all</button>` : ''}`;
     let html = '';
     if (S.draft.length) {
       const n = countOf(S.draft);
       html += `<div class="ocard draft"><div class="oc-h"><h2>${esc('Order ' + nextNum())}</h2><span>not finished · ${n} ${pl(n)}</span></div>
         ${orderLines(S.draft)}
-        <div class="oc-b two"><button data-a="godraft">📖 Keep adding</button><button class="pri" data-a="finish">Finish ✓</button></div></div>`;
+        <div class="oc-b two"><button data-a="godraft">Keep adding</button><button class="pri" data-a="finish">Finish ${icon('check')}</button></div></div>`;
     }
     if (!S.orders.length && !S.draft.length) {
-      html += `<div class="empty"><div class="em">🧾</div>No orders yet.<br>Go to <b>Menu</b>, tap what they want<br>and press <b>Finish</b>.</div>
-        <div class="actions"><button class="btn primary full" data-a="godraft">📖 Go to menu</button></div>`;
+      html += `<div class="empty"><div class="em">${art('pita')}</div>No orders yet.<br>Go to <b>Menu</b>, tap what they want<br>and press <b>Finish</b>.</div>
+        <div class="actions"><button class="btn primary full" data-a="godraft">Go to menu</button></div>`;
     }
     html += S.orders.map(o => {
       const n = countOf(o.items), tot = totalOf(o.items);
       return `<div class="ocard"><div class="oc-h"><h2>${esc(o.name)}</h2><span>${n} ${pl(n)}${tot != null ? ' · ' + money(tot) : ''}</span></div>
         ${o.items.length ? orderLines(o.items) : `<div class="oc-l" style="color:var(--muted)">Empty</div>`}
-        <div class="oc-b"><button data-a="oedit" data-id="${o.id}">✏️ Edit</button><button data-a="oadd" data-id="${o.id}">＋ Add</button>
-          <button class="pri" data-a="oshow" data-id="${o.id}">📣 Show</button></div></div>`;
+        <div class="oc-b"><button data-a="oedit" data-id="${o.id}">Edit</button><button data-a="oadd" data-id="${o.id}">＋ Add</button>
+          <button class="pri" data-a="oshow" data-id="${o.id}">Show</button></div></div>`;
     }).join('');
     $('#main').innerHTML = html;
   }
   function editLine(x, ref) {
     return `<div class="eline"><div class="top"><div class="t"><b>${x.qty}×</b> ${esc(x.name)}</div>
       <div class="stepper"><button data-x="dec" data-r="${ref}" data-k="${x.key}" aria-label="Less">−</button><span>${x.qty}</span><button data-x="inc" data-r="${ref}" data-k="${x.key}" aria-label="More">+</button></div></div>
-      <button class="notebtn ${x.note ? '' : 'empty'}" data-x="note" data-r="${ref}" data-k="${x.key}">${x.note ? '📝 ' + esc(x.note) + ' · change' : '＋ Add note'}</button></div>`;
+      <button class="notebtn ${x.note ? '' : 'empty'}" data-x="note" data-r="${ref}" data-k="${x.key}">${x.note ? esc(x.note) + ' · change' : '＋ Add note'}</button></div>`;
   }
   function renderEditOrder() {
     const o = findOrder(st.editOrder), n = countOf(o.items), tot = totalOf(o.items);
-    $('#hdr').innerHTML = `<button class="icon-btn back" data-a="eback" aria-label="Back">‹</button><h1>Edit ${esc(o.name)}</h1>
+    $('#hdr').innerHTML = `<button class="icon-btn back" data-a="eback" aria-label="Back">${icon('back')}</button><h1>Edit ${esc(o.name)}</h1>
       <button class="btn primary" style="height:40px" data-a="eback">Done</button>`;
     $('#main').innerHTML = `
       <label class="lb">Order name</label><input class="field" id="oname" value="${esc(o.name)}" autocomplete="off">
@@ -572,9 +602,9 @@
         : `<div class="empty" style="padding:24px">This order is empty.</div>`}
       <div class="actions">
         <button class="btn primary full" data-a="oadd" data-id="${o.id}">＋ Add or remove items</button>
-        <button class="btn" data-a="oshow" data-id="${o.id}">📣 Show cashier</button>
-        <button class="btn" data-a="ocopy" data-id="${o.id}">📋 Copy</button>
-        <button class="btn danger full" data-a="odel" data-id="${o.id}">🗑️ Delete ${esc(o.name)}</button>
+        <button class="btn" data-a="oshow" data-id="${o.id}">Show cashier</button>
+        <button class="btn" data-a="ocopy" data-id="${o.id}">Copy</button>
+        <button class="btn danger full" data-a="odel" data-id="${o.id}">Delete ${esc(o.name)}</button>
       </div>`;
   }
 
@@ -583,13 +613,13 @@
     const cat = st.cat && findCat(st.cat);
     if (st.cat && !cat) st.cat = null;
     if (cat) {
-      $('#hdr').innerHTML = `<button class="icon-btn back" data-a="home" aria-label="Back">‹</button><h1>${esc(cat.emoji)} ${esc(cat.name)}</h1>
-        <button class="icon-btn" data-a="editcat" data-id="${cat.id}" aria-label="Rename">⚙️</button>`;
+      $('#hdr').innerHTML = `<button class="icon-btn back" data-a="home" aria-label="Back">${icon('back')}</button><h1>${esc(cat.name)}</h1>
+        <button class="icon-btn" data-a="editcat" data-id="${cat.id}" aria-label="Rename">${icon('edit')}</button>`;
       $('#main').innerHTML = `
         ${cat.items.length ? `<div class="list">${cat.items.map((i, ix) => `
           <div class="edit-row"><div class="main"><div class="t">${esc(i.name)}</div>${i.price != null ? `<div class="s">${money(i.price)}</div>` : ''}</div>
             <button class="mini" data-a="iup" data-id="${i.id}" ${ix === 0 ? 'disabled style="opacity:.3"' : ''}>↑</button>
-            <button class="mini" data-a="iedit" data-id="${i.id}">✏️</button></div>`).join('')}</div>` : ''}
+            <button class="mini" aria-label="Edit item" data-a="iedit" data-id="${i.id}">${icon('edit')}</button></div>`).join('')}</div>` : ''}
         <div class="actions"><button class="btn primary full" data-a="iadd">＋ Add item</button></div>
         <p class="hint">Price is optional. If you set it, the order shows the total.</p>`;
       return;
@@ -597,13 +627,13 @@
     $('#hdr').innerHTML = `<h1>Edit menu</h1><button class="btn primary" style="height:40px" data-a="done">Done</button>`;
     $('#main').innerHTML = `
       ${menu.length ? `<div class="list">${menu.map((c, ix) => `
-        <div class="edit-row"><div class="main" data-a="cat" data-id="${c.id}" role="button"><div class="t">${esc(c.emoji)} ${esc(c.name)}</div><div class="s">${c.items.length} items · tap to edit</div></div>
+        <div class="edit-row"><div class="main" data-a="cat" data-id="${c.id}" role="button"><div class="t">${categoryIcon(c.emoji)} ${esc(c.name)}</div><div class="s">${c.items.length} items · tap to edit</div></div>
           <button class="mini" data-a="cup" data-id="${c.id}" ${ix === 0 ? 'disabled style="opacity:.3"' : ''}>↑</button>
-          <button class="mini" data-a="editcat" data-id="${c.id}">✏️</button></div>`).join('')}</div>` : ''}
+          <button class="mini" aria-label="Edit category" data-a="editcat" data-id="${c.id}">${icon('edit')}</button></div>`).join('')}</div>` : ''}
       <div class="actions">
         <button class="btn primary full" data-a="cadd">＋ Add category</button>
-        <button class="btn" data-a="export">📤 Backup</button>
-        <button class="btn" data-a="import">📥 Restore</button>
+        <button class="btn" data-a="export">Backup</button>
+        <button class="btn" data-a="import">Restore</button>
         <button class="btn danger full" data-a="reset">Reset to original Pita Fresh menu</button>
       </div>
       <p class="hint">“Backup” copies the whole menu as text. Save it in Notes in case you switch phones, and use “Restore” to paste it back.</p>`;
@@ -627,7 +657,7 @@
     const n = countOf(S.draft), tot = totalOf(S.draft);
     sheet(`<h2>${esc(targetName())}</h2><div class="sub">Not finished yet · ${n} ${pl(n)}${tot != null ? ' · ' + money(tot) : ''}</div>
       <div class="list inset">${sortedItems(S.draft).map(x => editLine(x, 'draft')).join('')}</div>
-      <button class="btn primary" style="width:100%;margin-top:14px;height:56px;font-size:18px" data-a="finish">Finish ✓</button>
+      <button class="btn primary" style="width:100%;margin-top:14px;height:56px;font-size:18px" data-a="finish">Finish ${icon('check')}</button>
       <button class="btn danger" style="width:100%;margin-top:10px" data-x="cleardraft">Clear all</button>`, null, again);
     st.reviewOpen = true;
     if (scroll) ov.querySelector('.sheet').scrollTop = scroll;
@@ -665,7 +695,7 @@
     const [c, i] = findItem(itemId); if (!i) return;
     let qty = 1, choice = ''; const notes = new Set();
     const opts = i.opts || [];
-    sheet(`<h2>${esc(i.name)}</h2><div class="sub">${esc(c.emoji + ' ' + c.name)}${i.price != null ? ' · ' + money(i.price) : ''}</div>
+    sheet(`<h2>${esc(i.name)}</h2><div class="sub">${esc(c.name)}${i.price != null ? ' · ' + money(i.price) : ''}</div>
       ${opts.length ? `<label class="lb">Choose one</label>
         <div class="chips">${opts.map(o => `<button class="chip" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>` : ''}
       <div class="bigstep"><button data-s="-1">−</button><span id="sq">1</span><button data-s="1">+</button></div>
@@ -688,12 +718,12 @@
     });
   }
 
-  const EMOJIS = ['🍕', '🌯', '🍽️', '🥣', '🍟', '🥤', '🍰', '🍔', '🌮', '🥗', '🍗', '🥩', '🍝', '🍣', '🍜', '🥪', '🧆', '🍳', '☕', '🍺', '🍦', '⭐'];
+  const EMOJIS = ['🥟', '🌱', '🍹', '🍕', '🌯', '🍽️', '🥣', '🍟', '🥤', '🍰', '🍔', '🌮', '🥗', '🍗', '🥩', '🍝', '🍣', '🍜', '🥪', '🧆', '🍳', '☕', '🍺', '🍦', '⭐'];
   function catForm(cat) {
     let emoji = cat ? cat.emoji : '🍽️';
     sheet(`<h2>${cat ? 'Edit category' : 'New category'}</h2><div class="sub"></div>
       <label class="lb">Name</label><input class="field" id="fn" value="${esc(cat ? cat.name : '')}" placeholder="e.g. Pizza" autocomplete="off">
-      <label class="lb">Icon</label><div class="emojis">${EMOJIS.map(e => `<button data-e="${e}" class="${e === emoji ? 'on' : ''}">${e}</button>`).join('')}</div>
+      <label class="lb">Icon</label><div class="emojis">${EMOJIS.map(e => `<button data-e="${e}" class="${e === emoji ? 'on' : ''}" aria-label="${e}">${categoryIcon(e)}</button>`).join('')}</div>
       <button class="btn primary" style="width:100%" id="fsave">Save</button>
       ${cat ? `<button class="btn danger" style="width:100%;margin-top:10px" id="fdel">Delete category</button>` : ''}`, el => {
       setTimeout(() => !cat && el.querySelector('#fn').focus(), 250);
@@ -712,7 +742,7 @@
     });
   }
   function itemForm(cat, item) {
-    sheet(`<h2>${item ? 'Edit item' : 'New item'}</h2><div class="sub">${esc(cat.emoji + ' ' + cat.name)}</div>
+    sheet(`<h2>${item ? 'Edit item' : 'New item'}</h2><div class="sub">${esc(cat.name)}</div>
       <label class="lb">Name</label><input class="field" id="fn" value="${esc(item ? item.name : '')}" placeholder="e.g. Beef Shawarma Pizza" autocomplete="off">
       <label class="lb">Price (optional)</label><input class="field" id="fp" inputmode="decimal" value="${item && item.price != null ? item.price : ''}" placeholder="0.00" autocomplete="off">
       <button class="btn primary" style="width:100%" id="fsave">Save</button>
@@ -750,7 +780,7 @@
   function toast(msg, undo) {
     clearTimeout(toastTimer);
     let t = document.querySelector('.toast'); if (t) t.remove();
-    t = document.createElement('div'); t.className = 'toast';
+    t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status');
     t.innerHTML = `<span class="m">${esc(msg)}</span>${undo ? '<button>Undo</button>' : ''}`;
     document.body.appendChild(t);
     if (undo) t.querySelector('button').onclick = () => { undo(); t.remove(); };
